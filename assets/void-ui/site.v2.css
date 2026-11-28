@@ -53,3 +53,5 @@ body{background-image:radial-gradient(circle,#191b1e2b 1px,transparent 1.5px);ba
 html.lenis,html.lenis body{height:auto}html.lenis{scroll-behavior:auto!important}.lenis.lenis-stopped{overflow:hidden}.lenis.lenis-smooth iframe{pointer-events:none}.process-viewport{overscroll-behavior-x:contain}
 
 .process-viewport{touch-action:pan-y pinch-zoom;-webkit-overflow-scrolling:touch}.process-section:not(.is-pinned) .process-viewport{cursor:grab}.process-viewport.is-dragging{scroll-snap-type:none;scroll-behavior:auto;cursor:grabbing;user-select:none}.process-viewport.is-dragging *{cursor:grabbing;user-select:none}.process-image img{-webkit-user-drag:none;user-select:none}
+
+html[lang=fa] .process-viewport,html[lang=fa] .process-track,html[lang=fa] .process-controls{direction:rtl}html[lang=fa] .process-controls .icon-button svg{transform:scaleX(-1)}html[lang=fa] .process-progress>span{transform-origin:right}

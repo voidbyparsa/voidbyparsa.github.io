@@ -28,7 +28,7 @@ Process photographs open at full resolution in the lightbox, with arrow keys and
 
 Site-wide wheel scrolling uses locally hosted Lenis 1.3.29, synchronized with GSAP. Touch scrolling retains native phone momentum; reduced-motion preferences disable interpolation. Open dialogs pause page scrolling, and process arrows use the same scroll controller.
 
-The process section uses a pinned horizontal sequence on sufficiently large desktop viewports. Smaller screens and reduced-motion users get horizontal scrolling with axis-aware pointer dragging, keyboard and previous/next controls. Vertical touch gestures remain page scrolling; horizontal drags snap to a chapter and suppress accidental photo clicks. The 404 page retains an optional game, with keyboard input limited to its focused board.
+The process section uses a pinned horizontal sequence on sufficiently large desktop viewports. Smaller screens and reduced-motion users get horizontal scrolling with axis-aware pointer dragging, keyboard and previous/next controls. Vertical touch gestures remain page scrolling; horizontal drags snap to a chapter and suppress accidental photo clicks. Persian chapters run right to left on both native and pinned layouts, with matching arrows, keyboard direction and progress origin. The 404 page retains an optional game, with keyboard input limited to its focused board.
 
 ## Build, preview, and check
 

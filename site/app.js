@@ -225,6 +225,7 @@
     viewport.setAttribute('data-lenis-prevent-touch', '');
     let tween = null, currentIndex = 0;
     const update = progress => {
+      progress = Math.max(0, Math.min(1, progress));
       const index = Math.round(progress * (count - 1));
       currentIndex = index;
       position.textContent = number(index + 1);
@@ -237,7 +238,7 @@
       media.add('(min-width: 1000px) and (min-height: 760px) and (prefers-reduced-motion: no-preference)', () => {
         viewport.scrollLeft = 0;
         section.classList.add('is-pinned');
-        tween = gsap.to(track, { x: () => -(track.scrollWidth - viewport.clientWidth), ease: 'none', scrollTrigger: {
+        tween = gsap.to(track, { x: () => (isFa ? 1 : -1) * (track.scrollWidth - viewport.clientWidth), ease: 'none', scrollTrigger: {
           trigger: section, start: 'top 112px', end: () => `+=${track.scrollWidth - viewport.clientWidth}`, pin: true, scrub: .25, invalidateOnRefresh: true,
           onUpdate: self => update(self.progress),
         } });
@@ -259,9 +260,9 @@
     $('#process-prev').addEventListener('click', () => move(-1));
     $('#process-next').addEventListener('click', () => move(1));
     viewport.addEventListener('keydown', event => {
-      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { event.preventDefault(); move(event.key === 'ArrowLeft' ? -1 : 1); }
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { event.preventDefault(); move((event.key === 'ArrowLeft' ? -1 : 1) * (isFa ? -1 : 1)); }
     });
-    viewport.addEventListener('scroll', () => { if (!tween) update(viewport.scrollLeft / Math.max(1, track.scrollWidth - viewport.clientWidth)); }, { passive: true });
+    viewport.addEventListener('scroll', () => { if (!tween) update((isFa ? -1 : 1) * viewport.scrollLeft / Math.max(1, track.scrollWidth - viewport.clientWidth)); }, { passive: true });
     // Keep horizontal touch handling local; vertical gestures remain page scrolls.
     let drag = null, blockClickUntil = 0;
     const endDrag = event => {
