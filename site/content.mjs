@@ -60,7 +60,7 @@ export const credentials = [
   ['Adobe Certified Professional in Visual Design', 'Adobe', '2024'],
   ['UX Certification', 'Nielsen Norman Group', '2023'],
   ['Typography Design for Brand Storytelling', 'Ellen Lupton', '2022'],
-  ['Graphic Design Masterclass Intermediate', 'Lindsay Marsh', '2022'],
+  ['Graphic Design Masterclass', 'Lindsay Marsh', '2022'],
 ];
 
 export const links = {
