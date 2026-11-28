@@ -12,6 +12,34 @@
   if (gsap && window.ScrollTrigger) gsap.registerPlugin(window.ScrollTrigger);
   const announce = message => { const status = $('#action-status'); if (status) status.textContent = message; };
   let pageStarted = false;
+  let smoothScroll = null;
+  function syncScrolling() {
+    if (!smoothScroll) return;
+    if ($('dialog[open]')) smoothScroll.stop();
+    else smoothScroll.start();
+  }
+  function setupSmoothScrolling() {
+    if (!window.Lenis) return;
+    smoothScroll = new window.Lenis({
+      lerp: .09,
+      smoothWheel: true,
+      syncTouch: false,
+      respectReducedMotion: true,
+      anchors: { offset: -130 },
+      stopInertiaOnNavigate: true,
+      autoRaf: !gsap,
+      prevent: node => node.tagName === 'DIALOG' || node.id === 'snake',
+    });
+    if (window.ScrollTrigger) smoothScroll.on('scroll', window.ScrollTrigger.update);
+    if (gsap) {
+      gsap.ticker.add(time => smoothScroll.raf(time * 1000));
+      gsap.ticker.lagSmoothing(0);
+    }
+    $$('dialog').forEach(dialog => dialog.addEventListener('close', syncScrolling));
+    window.addEventListener('pagehide', () => smoothScroll.stop());
+    window.addEventListener('pageshow', () => { smoothScroll.resize(); syncScrolling(); });
+    document.fonts?.ready.then(() => smoothScroll.resize());
+  }
 
   function beginPage() {
     if (pageStarted) return;
@@ -43,6 +71,7 @@
     leavingIntro = false;
     if (gsap) gsap.set([startup, $('.startup-inner', startup), ...$$('h2 > span', startup), $('p', startup), $('#startup-enter')], { clearProps: 'opacity,visibility,transform' });
     startup.showModal();
+    syncScrolling();
     $('#startup-enter').focus({ preventScroll: true });
     if (gsap && !reduceMotion()) {
       const opening = gsap.timeline({ defaults: { ease: 'power4.out' } });
@@ -58,6 +87,7 @@
     try { sessionStorage.setItem('void-intro-seen-v2', '1'); } catch {}
     const finish = () => {
       startup.close();
+      syncScrolling();
       if (gsap) gsap.set(startup, { clearProps: 'opacity,visibility,transform' });
       beginPage();
       $('.site-header .brand')?.focus({ preventScroll: true });
@@ -79,6 +109,7 @@
     if (!dialog || dialog.open) return;
     if (gsap) gsap.set(dialog, { clearProps: 'opacity,visibility,transform' });
     dialog.showModal();
+    syncScrolling();
     if (gsap && !reduceMotion()) gsap.fromTo(dialog, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: .35, ease: 'power3.out' });
   }
   function closeDialog(dialog) {
@@ -206,7 +237,7 @@
         viewport.scrollLeft = 0;
         section.classList.add('is-pinned');
         tween = gsap.to(track, { x: () => -(track.scrollWidth - viewport.clientWidth), ease: 'none', scrollTrigger: {
-          trigger: section, start: 'top 112px', end: () => `+=${track.scrollWidth - viewport.clientWidth}`, pin: true, scrub: .8, invalidateOnRefresh: true,
+          trigger: section, start: 'top 112px', end: () => `+=${track.scrollWidth - viewport.clientWidth}`, pin: true, scrub: .25, invalidateOnRefresh: true,
           onUpdate: self => update(self.progress),
         } });
         return () => { tween = null; section.classList.remove('is-pinned'); track.style.transform = ''; };
@@ -217,7 +248,9 @@
       const next = Math.max(0, Math.min(count - 1, current + direction));
       if (tween?.scrollTrigger) {
         const trigger = tween.scrollTrigger;
-        window.scrollTo({ top: trigger.start + (trigger.end - trigger.start) * next / (count - 1), behavior: reduceMotion() ? 'instant' : 'smooth' });
+        const target = trigger.start + (trigger.end - trigger.start) * next / (count - 1);
+        if (smoothScroll) smoothScroll.scrollTo(target, { duration: .85, lerp: 0 });
+        else window.scrollTo({ top: target, behavior: reduceMotion() ? 'instant' : 'smooth' });
       } else {
         viewport.scrollTo({ left: cards[next].offsetLeft - cards[0].offsetLeft, behavior: reduceMotion() ? 'instant' : 'smooth' });
       }
@@ -345,7 +378,7 @@
     reset();
   }
 
-  setupGallery(); setupProcess(); setupProcessPhotos(); setupGame(); setupLanguage();
+  setupGallery(); setupProcess(); setupProcessPhotos(); setupGame(); setupLanguage(); setupSmoothScrolling();
   let seen = false;
   try { seen = sessionStorage.getItem('void-intro-seen-v2') === '1' && sessionStorage.getItem('void-intro-reopen') !== '1'; sessionStorage.removeItem('void-intro-reopen'); } catch {}
   if (seen) beginPage(); else showIntro();

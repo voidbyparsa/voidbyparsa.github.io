@@ -26,6 +26,8 @@ The gallery has 40 unique photographs, category filters, an accessible lightbox,
 
 Process photographs open at full resolution in the lightbox, with arrow keys and swipe navigation.
 
+Site-wide wheel scrolling uses locally hosted Lenis 1.3.29, synchronized with GSAP. Touch scrolling retains native phone momentum; reduced-motion preferences disable interpolation. Open dialogs pause page scrolling, and process arrows use the same scroll controller.
+
 The process section uses a pinned horizontal sequence on sufficiently large desktop viewports. Smaller screens and reduced-motion users get native horizontal scrolling, with touch, keyboard, and previous/next controls. The 404 page retains an optional game, with keyboard input limited to its focused board.
 
 ## Build, preview, and check
