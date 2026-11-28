@@ -314,7 +314,7 @@
       if(eating){score++;$('#game-score').textContent=tr(`Score: ${score}`, `امتیاز: ${number(score)}`);if(snake.length===cells*cells){stop();announce(tr('You filled the board!','تمام صفحه را پر کردی!'));return;}placeFood();}else snake.pop();draw();timer=setTimeout(tick,145);
     }
     function change(name) { const values={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};const next=values[name];if(next&&(next.x!==-direction.x||next.y!==-direction.y))requested=next; }
-    $('#game-start').addEventListener('click',()=>{clearTimeout(timer);reset();started=true;running=true;$('#game-cover').hidden=true;$('#game-pause').hidden=false;$('#game-pause').textContent=tr('Pause','توقف');$('#game-instructions').textContent=tr('WASD, arrow keys, or direction buttons to move.','با کلیدهای WASD، کلیدهای جهت‌نما یا دکمه‌های جهت حرکت کنید.');canvas.focus({preventScroll:true});timer=setTimeout(tick,145);});
+    $('#game-start').addEventListener('click',()=>{clearTimeout(timer);reset();started=true;running=true;$('#game-cover').hidden=true;$('#game-pause').hidden=false;$('#game-pause').textContent=tr('Pause','توقف');$('#game-instructions').textContent=tr('Swipe the board, or use WASD, arrow keys, or direction buttons.','روی صفحهٔ بازی بکشید، یا با کلیدهای WASD، جهت‌نما و دکمه‌های جهت حرکت کنید.');canvas.focus({preventScroll:true});timer=setTimeout(tick,145);});
     $('#game-pause').addEventListener('click',()=>{if(running)stop();else{running=true;$('#game-pause').textContent=tr('Pause','توقف');canvas.focus({preventScroll:true});tick();}});
     canvas.addEventListener('keydown',event=>{
       if(event.altKey||event.ctrlKey||event.metaKey||event.isComposing)return;
@@ -323,6 +323,23 @@
       if(next&&started){event.preventDefault();change(next);}
       if(event.code==='Space'&&started){event.preventDefault();$('#game-pause').click();}
     });
+    let swipe = null;
+    canvas.addEventListener('pointerdown', event => {
+      if(!running || !event.isPrimary || event.pointerType === 'mouse')return;
+      swipe = { id:event.pointerId, x:event.clientX, y:event.clientY };
+      canvas.setPointerCapture(event.pointerId);
+    });
+    function steerSwipe(event) {
+      if(!running || !swipe || event.pointerId !== swipe.id)return;
+      const dx=event.clientX-swipe.x, dy=event.clientY-swipe.y;
+      if(Math.max(Math.abs(dx),Math.abs(dy))<16)return;
+      change(Math.abs(dx)>Math.abs(dy) ? (dx>0?'right':'left') : (dy>0?'down':'up'));
+      swipe.x=event.clientX;swipe.y=event.clientY;
+    }
+    canvas.addEventListener('pointermove', steerSwipe);
+    canvas.addEventListener('pointerup', event => { if(event.pointerId===swipe?.id){steerSwipe(event);swipe=null;} });
+    canvas.addEventListener('pointercancel', event => { if(event.pointerId===swipe?.id)swipe=null; });
+    canvas.addEventListener('lostpointercapture', event => { if(event.pointerId===swipe?.id)swipe=null; });
     $$('[data-direction]').forEach(button=>button.addEventListener('click',()=>change(button.dataset.direction)));
     document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)stop();});
     reset();
