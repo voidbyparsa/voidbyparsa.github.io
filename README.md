@@ -16,6 +16,8 @@ The seven pages visible from the header and footer share a new design system:
 | Contact | `/contact/` |
 | 404 | `/404/` and `404.html` |
 
+The supplied VOID skull identity is used in the header, footer, startup and mobile navigation. Favicon, home-screen icons and the 1200×630 social image use exports from the original reference sheet. A quiet dot matrix sits beneath the paper layouts.
+
 The design combines a black, white, and red opening screen; liquid-glass squircle navigation; paper-textured layouts; and a horizontal creative-process sequence. All photography is from the existing portfolio. The opening screen appears once per session and can be replayed from the footer. A small hidden collection makes the opening screen's invitation real.
 
 The homepage is text-led, without photographs or a reel. Every visible page is available in English and Persian under `/fa/`, with a sliding language switch in the header and startup. Persian uses locally hosted, OFL-licensed Vazirmatn and right-to-left layouts. Glass controls use RGB edge displacement and chromatic separation with a clear centre; browsers without SVG backdrop filters retain clear specular glass.

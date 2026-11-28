@@ -111,6 +111,8 @@ for (const [source, translated] of [[processChapters,chapterTranslations],[tools
 const category = { object:'اشیا', nature:'طبیعت', urban:'شهر', macro:'ماکرو' };
 const chapterNames = Object.fromEntries(processChapters.map((row,i)=>[row[0].toLowerCase(),chapterTranslations[i][0]]));
 const digits = value => String(value).replace(/\d/g, n=>'۰۱۲۳۴۵۶۷۸۹'[n]);
+faPhrases.set('VOID','VOID');
+faPhrases.set('VOID skull logo — Parsa Solhjoo, visual design and photography','نشان جمجمهٔ VOID — پارسا صلح‌جو، طراحی بصری و عکاسی');
 const decode = value => value.replaceAll('&amp;','&').replaceAll('&quot;','"').replaceAll('&#39;',"'").replaceAll('&#x27;',"'").replaceAll('&lt;','<').replaceAll('&gt;','>');
 const encode = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 export const missingFa = new Set();
@@ -141,6 +143,7 @@ export function localizeFa(html) {
   return html.split(/(<[^>]+>)/g).map(part=>{
     if (!part.startsWith('<')) return translateFa(part);
     return part.replace(/\b(aria-label|alt|title|content)="([^"]*)"/g,(full,attribute,value)=>{
+      if (attribute==='content' && /(?:property|name)="(?:og:(?:locale|image:(?:width|height|type))|twitter:card)"/.test(part)) return full;
       if (attribute==='content' && /^(https?:|width=|#|website|noindex)/.test(value)) return full;
       return `${attribute}="${translateFa(value)}"`;
     });
