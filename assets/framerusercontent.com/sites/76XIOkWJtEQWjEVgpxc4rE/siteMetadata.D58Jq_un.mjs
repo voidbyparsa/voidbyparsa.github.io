@@ -1,0 +1,2 @@
+import{t as e}from"./rolldown-runtime.Bi-D_2cA.mjs";function t(e,t){for(;t;){let n=r[t.id];if(n){let t=n[e];if(t)return t}t=t.fallback}}function n(e,n){return{description:t(`v1`,n)??`a portfolio`,favicon:`/assets/framerusercontent.com/assets/wTJqNbkSdrA1OebUBayCLeGJ04.png`,robots:`max-image-preview:large`,socialImage:`/assets/framerusercontent.com/assets/9g5tjHB2R1lYCJV4DIQKj1esuw.jpg`,title:t(`v0`,n)??`[.VOID.]`}}var r;function i(){return(i=e((()=>{r={p_Fh292lO:{v0:`[.VOID.]`,v1:`یک پورتفولیو`}}})))()}export{n,i as t};
+//# sourceMappingURL=siteMetadata.D58Jq_un.mjs.map

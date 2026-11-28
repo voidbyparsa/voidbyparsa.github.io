@@ -1,0 +1,2 @@
+import{t as e}from"./rolldown-runtime.Bi-D_2cA.mjs";var t,n;function r(){return(r=e((()=>{t=`{"id":"9643315429623","variants":[{"id":"49595426537719","title":"عنوان پیش‌فرض","price":{"amount":"40.0"},"selectedOptions":[{"name":"عنوان","value":"عنوان پیش‌فرض"}]}]}`,n={exports:{v0:{type:`variable`,annotations:{framerContractVersion:`1`}},__FramerMetadata__:{type:`variable`}}}})))()}r();export{n as __FramerMetadata__,t as v0};
+//# sourceMappingURL=jfvYBunut-0.C9Qs6AJN.mjs.map
