@@ -19,7 +19,7 @@
     else smoothScroll.start();
   }
   function setupSmoothScrolling() {
-    if (!window.Lenis) return;
+    if (!window.Lenis || !matchMedia('(hover: hover) and (pointer: fine) and (min-width: 981px)').matches) return;
     smoothScroll = new window.Lenis({
       lerp: .09,
       smoothWheel: true,
@@ -235,7 +235,7 @@
     };
     if (gsap && window.ScrollTrigger) {
       const media = gsap.matchMedia();
-      media.add('(min-width: 1000px) and (min-height: 760px) and (prefers-reduced-motion: no-preference)', () => {
+      media.add('(hover: hover) and (pointer: fine) and (min-width: 1000px) and (min-height: 760px) and (prefers-reduced-motion: no-preference)', () => {
         viewport.scrollLeft = 0;
         section.classList.add('is-pinned');
         tween = gsap.to(track, { x: () => (isFa ? 1 : -1) * (track.scrollWidth - viewport.clientWidth), ease: 'none', scrollTrigger: {
@@ -254,7 +254,11 @@
         if (smoothScroll) smoothScroll.scrollTo(target, { duration: .85, lerp: 0 });
         else window.scrollTo({ top: target, behavior: reduceMotion() ? 'instant' : 'smooth' });
       } else {
-        viewport.scrollTo({ left: cards[next].offsetLeft - cards[0].offsetLeft, behavior: reduceMotion() ? 'instant' : 'smooth' });
+        const rect = cards[next].getBoundingClientRect();
+        const center = viewport.getBoundingClientRect().left + viewport.clientWidth / 2;
+        const limit = track.scrollWidth - viewport.clientWidth;
+        const target = viewport.scrollLeft + rect.left + rect.width / 2 - center;
+        viewport.scrollTo({ left: Math.max(isFa ? -limit : 0, Math.min(isFa ? 0 : limit, target)), behavior: reduceMotion() ? 'instant' : 'smooth' });
       }
     }
     $('#process-prev').addEventListener('click', () => move(-1));
@@ -262,16 +266,29 @@
     viewport.addEventListener('keydown', event => {
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { event.preventDefault(); move((event.key === 'ArrowLeft' ? -1 : 1) * (isFa ? -1 : 1)); }
     });
-    viewport.addEventListener('scroll', () => { if (!tween) update((isFa ? -1 : 1) * viewport.scrollLeft / Math.max(1, track.scrollWidth - viewport.clientWidth)); }, { passive: true });
-    // Keep horizontal touch handling local; vertical gestures remain page scrolls.
+    let scrollFrame = 0;
+    viewport.addEventListener('scroll', () => {
+      if (tween || scrollFrame) return;
+      scrollFrame = requestAnimationFrame(() => {
+        scrollFrame = 0;
+        const center = viewport.getBoundingClientRect().left + viewport.clientWidth / 2;
+        let nearest = 0, distance = Infinity;
+        cards.forEach((card, index) => {
+          const rect = card.getBoundingClientRect();
+          const delta = Math.abs(rect.left + rect.width / 2 - center);
+          if (delta < distance) { nearest = index; distance = delta; }
+        });
+        update(nearest / (count - 1));
+      });
+    }, { passive: true });
+    // Touch uses native momentum and CSS snapping only. This handler is mouse-only.
     let drag = null, blockClickUntil = 0;
     const endDrag = event => {
       if (!drag || drag.id !== event.pointerId) return;
       const wasDragging = drag.active;
       drag = null;
-      viewport.classList.remove('is-dragging');
       if (viewport.hasPointerCapture(event.pointerId)) viewport.releasePointerCapture(event.pointerId);
-      if (!wasDragging) return;
+      if (!wasDragging) { viewport.classList.remove('is-dragging'); return; }
       blockClickUntil = performance.now() + 450;
       const bounds = viewport.getBoundingClientRect();
       const center = bounds.left + viewport.clientWidth / 2;
@@ -280,10 +297,12 @@
         const delta = rect.left + rect.width / 2 - center;
         return Math.abs(delta) < Math.abs(best.delta) ? { delta } : best;
       }, { delta: Infinity });
-      viewport.scrollTo({ left: viewport.scrollLeft + nearest.delta, behavior: reduceMotion() ? 'instant' : 'smooth' });
+      const target = viewport.scrollLeft + nearest.delta;
+      viewport.classList.remove('is-dragging');
+      viewport.scrollTo({ left: target, behavior: reduceMotion() ? 'instant' : 'smooth' });
     };
     viewport.addEventListener('pointerdown', event => {
-      if (tween || !event.isPrimary || event.button !== 0) return;
+      if (tween || event.pointerType !== 'mouse' || !event.isPrimary || event.button !== 0) return;
       drag = { id: event.pointerId, x: event.clientX, y: event.clientY, left: viewport.scrollLeft, active: false };
     });
     viewport.addEventListener('pointermove', event => {
