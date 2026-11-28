@@ -25,3 +25,6 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.portrait-frame,.about-portrait,.contact-note{transform:none}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}.process-viewport{scroll-behavior:auto}}
 .mobile-menu{position:fixed;inset:0 auto auto 50%;margin:12px 0 0;transform:translateX(-50%)}.secret-dialog{position:fixed;inset:0;margin:auto}.reel-screen>.reel-fallback{width:100%;height:100%;object-fit:contain}
 @media(max-width:640px){.page-intro .display{font-size:clamp(44px,12.3vw,78px)}.home-hero .home-name{font-size:clamp(76px,20.8vw,132px)}}
+@keyframes startup-shiver{0%,100%{translate:0 0;rotate:0deg}12%{translate:-2.7px .6px;rotate:-.9deg}26%{translate:2.5px -.6px;rotate:.9deg}39%{translate:-2.2px .5px;rotate:-.7deg}54%{translate:2px .2px;rotate:.75deg}68%{translate:-1.7px -.5px;rotate:-.55deg}82%{translate:1.5px .4px;rotate:.6deg}}
+@media(prefers-reduced-motion:no-preference){.startup[open] .startup-enter{animation:startup-shiver .36s linear 1.5s infinite}.startup[open] .startup-enter:hover{animation-duration:.23s}}
+@media(prefers-reduced-motion:reduce){.startup-enter{animation:none!important;translate:none;rotate:none}}
