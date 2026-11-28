@@ -28,4 +28,4 @@ The existing separate `voidbyparsa/scan` Pages project takes precedence at `/sca
 
 This is a self-hosted copy of the published website, not the editable Framer project. It does not synchronize with later Framer edits. External social/contact links and the original shop interactions are preserved. The original shop reports a missing shop URL/access token; checkout remains unconfigured, as it was on the original site.
 
-Migration changes are limited to local asset URLs, GitHub Pages routing, canonical/search URLs, English-only locale configuration, and removal of hosting analytics/editor preload instrumentation. Animation timings, shaders, easing, component behavior, styling, and artwork remain from the published site.
+Migration changes are limited to local asset URLs, GitHub Pages routing, canonical/search URLs, English-only locale configuration, and removal of hosting analytics and editor instrumentation. Animation timings, shaders, easing, component behavior, styling, and artwork remain from the published site.
