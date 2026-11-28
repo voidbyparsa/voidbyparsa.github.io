@@ -314,9 +314,15 @@
       if(eating){score++;$('#game-score').textContent=tr(`Score: ${score}`, `امتیاز: ${number(score)}`);if(snake.length===cells*cells){stop();announce(tr('You filled the board!','تمام صفحه را پر کردی!'));return;}placeFood();}else snake.pop();draw();timer=setTimeout(tick,145);
     }
     function change(name) { const values={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};const next=values[name];if(next&&(next.x!==-direction.x||next.y!==-direction.y))requested=next; }
-    $('#game-start').addEventListener('click',()=>{clearTimeout(timer);reset();started=true;running=true;$('#game-cover').hidden=true;$('#game-pause').hidden=false;$('#game-pause').textContent=tr('Pause','توقف');$('#game-instructions').textContent=tr('Arrow keys or direction buttons to move.','با کلیدهای جهت‌نما یا دکمه‌های جهت حرکت کنید.');canvas.focus({preventScroll:true});timer=setTimeout(tick,145);});
+    $('#game-start').addEventListener('click',()=>{clearTimeout(timer);reset();started=true;running=true;$('#game-cover').hidden=true;$('#game-pause').hidden=false;$('#game-pause').textContent=tr('Pause','توقف');$('#game-instructions').textContent=tr('WASD, arrow keys, or direction buttons to move.','با کلیدهای WASD، کلیدهای جهت‌نما یا دکمه‌های جهت حرکت کنید.');canvas.focus({preventScroll:true});timer=setTimeout(tick,145);});
     $('#game-pause').addEventListener('click',()=>{if(running)stop();else{running=true;$('#game-pause').textContent=tr('Pause','توقف');canvas.focus({preventScroll:true});tick();}});
-    canvas.addEventListener('keydown',event=>{const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};if(keys[event.key]&&started){event.preventDefault();change(keys[event.key]);}if(event.code==='Space'&&started){event.preventDefault();$('#game-pause').click();}});
+    canvas.addEventListener('keydown',event=>{
+      if(event.altKey||event.ctrlKey||event.metaKey||event.isComposing)return;
+      const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',KeyW:'up',KeyA:'left',KeyS:'down',KeyD:'right'};
+      const next=keys[event.code]||keys[event.key];
+      if(next&&started){event.preventDefault();change(next);}
+      if(event.code==='Space'&&started){event.preventDefault();$('#game-pause').click();}
+    });
     $$('[data-direction]').forEach(button=>button.addEventListener('click',()=>change(button.dataset.direction)));
     document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)stop();});
     reset();

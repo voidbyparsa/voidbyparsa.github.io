@@ -60,7 +60,7 @@ export const faPhrases = new Map(Object.entries({
   'The interaction between psychological and physiological processes':'تعامل فرایندهای روان‌شناختی و فیزیولوژیک',
   'A small detour':'یک انحراف کوچک','A little':'کمی','off course.':'از مسیر دور شدیم.',
   'The page you’re looking for isn’t here.':'صفحه‌ای که دنبالش هستید اینجا نیست.','There’s still plenty to explore.':'هنوز چیزهای زیادی برای کشف کردن هست.',
-  'Back to home':'بازگشت به خانه','Error 404':'خطای ۴۰۴','Snake game. Start the game, then use arrow keys or the direction buttons.':'بازی مار؛ بازی را شروع کنید و با کلیدهای جهت یا دکمه‌ها حرکت کنید.',
+  'Back to home':'بازگشت به خانه','Error 404':'خطای ۴۰۴','Snake game. Start the game, then use WASD, arrow keys, or the direction buttons.':'بازی مار؛ بازی را شروع کنید و با کلیدهای WASD، کلیدهای جهت‌نما یا دکمه‌ها حرکت کنید.',
   'Take a detour.':'کمی از مسیر بیرون برویم.','Play a little':'کمی بازی کنیم','A little game while you’re here.':'تا اینجا هستید، کمی بازی کنید.','Score: 0':'امتیاز: ۰',
   'Pause':'توقف','Game direction':'جهت حرکت در بازی','Move up':'حرکت به بالا','Move down':'حرکت به پایین','Move left':'حرکت به چپ','Move right':'حرکت به راست',
   'Let’s make':'بیایید چیزی','something matter.':'معنادار بسازیم.','Start a conversation':'شروع یک گفت‌وگو','Look inside the VOID':'نگاهی به درون VOID','Replay intro':'نمایش دوبارهٔ آغاز',
