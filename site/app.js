@@ -222,6 +222,7 @@
     const section = $('.process-section'), viewport = $('#process-viewport'), track = $('#process-track');
     if (!section) return;
     const cards = $$('.process-card', track), count = cards.length, position = $('#process-position');
+    viewport.setAttribute('data-lenis-prevent-touch', '');
     let tween = null, currentIndex = 0;
     const update = progress => {
       const index = Math.round(progress * (count - 1));
@@ -261,6 +262,49 @@
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { event.preventDefault(); move(event.key === 'ArrowLeft' ? -1 : 1); }
     });
     viewport.addEventListener('scroll', () => { if (!tween) update(viewport.scrollLeft / Math.max(1, track.scrollWidth - viewport.clientWidth)); }, { passive: true });
+    // Keep horizontal touch handling local; vertical gestures remain page scrolls.
+    let drag = null, blockClickUntil = 0;
+    const endDrag = event => {
+      if (!drag || drag.id !== event.pointerId) return;
+      const wasDragging = drag.active;
+      drag = null;
+      viewport.classList.remove('is-dragging');
+      if (viewport.hasPointerCapture(event.pointerId)) viewport.releasePointerCapture(event.pointerId);
+      if (!wasDragging) return;
+      blockClickUntil = performance.now() + 450;
+      const bounds = viewport.getBoundingClientRect();
+      const center = bounds.left + viewport.clientWidth / 2;
+      const nearest = cards.reduce((best, card) => {
+        const rect = card.getBoundingClientRect();
+        const delta = rect.left + rect.width / 2 - center;
+        return Math.abs(delta) < Math.abs(best.delta) ? { delta } : best;
+      }, { delta: Infinity });
+      viewport.scrollTo({ left: viewport.scrollLeft + nearest.delta, behavior: reduceMotion() ? 'instant' : 'smooth' });
+    };
+    viewport.addEventListener('pointerdown', event => {
+      if (tween || !event.isPrimary || event.button !== 0) return;
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, left: viewport.scrollLeft, active: false };
+    });
+    viewport.addEventListener('pointermove', event => {
+      if (!drag || drag.id !== event.pointerId) return;
+      const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+      if (!drag.active) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return;
+        if (Math.abs(dy) > Math.abs(dx)) { drag = null; return; }
+        drag.active = true;
+        viewport.classList.add('is-dragging');
+        viewport.setPointerCapture(event.pointerId);
+      }
+      if (event.cancelable) event.preventDefault();
+      viewport.scrollLeft = drag.left - dx;
+    });
+    viewport.addEventListener('pointerup', endDrag);
+    viewport.addEventListener('pointercancel', endDrag);
+    viewport.addEventListener('lostpointercapture', endDrag);
+    viewport.addEventListener('click', event => {
+      if (performance.now() < blockClickUntil) { event.preventDefault(); event.stopPropagation(); }
+    }, true);
+    track.addEventListener('dragstart', event => event.preventDefault());
     update(0);
   }
 

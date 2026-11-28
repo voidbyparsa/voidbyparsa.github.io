@@ -16,7 +16,7 @@ The seven pages visible from the header and footer share a new design system:
 | Contact | `/contact/` |
 | 404 | `/404/` and `404.html` |
 
-The supplied VOID skull identity is used in the header, footer, startup and mobile navigation. Favicon, home-screen icons and the 1200×630 social image use exports from the original reference sheet. A quiet dot matrix sits beneath the paper layouts.
+The supplied VOID skull identity is used in the header, footer, startup and mobile navigation. Favicon, home-screen icons and the 1200×630 social image use exports from the original reference sheet. A quiet dot matrix sits beneath the paper layouts. Dot pitch is 44px on desktop and 40px on phones, exactly twice the preceding 22px/20px pitch.
 
 The design combines a black, white, and red opening screen; liquid-glass squircle navigation; paper-textured layouts; and a horizontal creative-process sequence. All photography is from the existing portfolio. The opening screen appears once per session and can be replayed from the footer. A small hidden collection makes the opening screen's invitation real.
 
@@ -28,7 +28,7 @@ Process photographs open at full resolution in the lightbox, with arrow keys and
 
 Site-wide wheel scrolling uses locally hosted Lenis 1.3.29, synchronized with GSAP. Touch scrolling retains native phone momentum; reduced-motion preferences disable interpolation. Open dialogs pause page scrolling, and process arrows use the same scroll controller.
 
-The process section uses a pinned horizontal sequence on sufficiently large desktop viewports. Smaller screens and reduced-motion users get native horizontal scrolling, with touch, keyboard, and previous/next controls. The 404 page retains an optional game, with keyboard input limited to its focused board.
+The process section uses a pinned horizontal sequence on sufficiently large desktop viewports. Smaller screens and reduced-motion users get horizontal scrolling with axis-aware pointer dragging, keyboard and previous/next controls. Vertical touch gestures remain page scrolling; horizontal drags snap to a chapter and suppress accidental photo clicks. The 404 page retains an optional game, with keyboard input limited to its focused board.
 
 ## Build, preview, and check
 
