@@ -54,9 +54,33 @@ for (const match of stylesheet.matchAll(/url\(["']?([^"')]+)["']?\)/g)) {
   assert(!/^https?:/.test(url), 'New UI font or texture must be local');
   await fs.access(url.startsWith('/') ? path.join(root, url) : path.resolve(path.dirname(stylesheetFile), url));
 }
-const reel = JSON.parse(await fs.readFile(path.join(root, 'assets/void-ui/reel.json'), 'utf8'));
-assert(reel.length > 1, 'Motion reel needs multiple photographs');
-for (const frame of reel) await fs.access(path.join(root, frame.src));
+const home = await fs.readFile(path.join(root, 'index.html'), 'utf8');
+assert(!home.includes('play-reel'), 'Reel must be removed');
+assert(!/<img\b/.test(home.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1]), 'Homepage must not contain photographs');
+for (const route of ['', 'gallary/', 'personal/', 'about/', 'academic/', 'contact/', '404/']) {
+  for (const language of ['en', 'fa']) {
+    const prefix = language === 'fa' ? 'fa/' : '';
+    const html = await fs.readFile(path.join(root, prefix, route, 'index.html'), 'utf8');
+    assert(html.includes(`<html lang="${language}" dir="${language === 'fa' ? 'rtl' : 'ltr'}">`), `Invalid language: ${prefix}${route}`);
+    assert.equal((html.match(/data-language-switch\s/g) || []).length, 2, 'Expected startup and header switches');
+    assert.equal((html.match(/<h1\b/g) || []).length, 1, 'Expected one main heading');
+    assert(html.includes('hreflang="fa"') && html.includes('hreflang="en"'), 'Missing alternate language metadata');
+    assert(!html.includes('PLAY REEL'), 'Removed reel returned');
+    for (const match of html.matchAll(/(?:src|href|data-full-src|data-language-target)="(\/[^"?#]*)(?:[?#][^"]*)?"/g)) {
+      const url = match[1];
+      await fs.access(path.join(root, url, url.endsWith('/') ? 'index.html' : ''));
+    }
+    if (route === 'personal/') {
+      assert.equal((html.match(/data-process-photo=/g) || []).length, 10, 'All process photographs must open');
+      assert(html.includes('id="lightbox"'), 'Missing process photo viewer');
+    }
+    if (language === 'fa') assert(!html.includes('Follow the thought.'), 'Untranslated Persian page');
+  }
+}
+await fs.access(path.join(root, 'assets/void-ui/fonts/Vazirmatn.ttf'));
+await fs.access(path.join(root, 'assets/void-ui/fonts/OFL.txt'));
+const glass = await fs.readFile(path.join(root, 'assets/void-ui/glass.js'), 'utf8');
+assert(glass.includes('feDisplacementMap') && glass.includes('feColorMatrix'), 'Missing refractive RGB glass');
 for (const id of ['home', 'gallery', 'process', 'about', 'academic', 'contact', '404']) {
   const source = manifest.pages.find(p => p.file === ({home:'index.html',gallery:'gallary/index.html',process:'personal/index.html',about:'about/index.html',academic:'academic/index.html',contact:'contact/index.html','404':'404/index.html'})[id]);
   const html = await fs.readFile(path.join(root, source.file), 'utf8');
@@ -68,4 +92,4 @@ for (const id of ['home', 'gallery', 'process', 'about', 'academic', 'contact', 
     else await fs.access(path.join(root, url));
   }
 }
-console.log(`Verified ${manifest.pages.length} English pages, ${manifest.assets.length} asset checksums, and ${modules} JavaScript modules. No iframe wrapper or original-host page dependencies.`);
+console.log(`Verified 14 bilingual public pages, 10 full-size process links, text-only home, RGB glass, ${manifest.assets.length} original asset checksums, and ${modules} original modules.`);

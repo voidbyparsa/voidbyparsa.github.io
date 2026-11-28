@@ -16,9 +16,13 @@ The seven pages visible from the header and footer share a new design system:
 | Contact | `/contact/` |
 | 404 | `/404/` and `404.html` |
 
-The design combines a black, white, and red opening screen; liquid-glass squircle navigation; a custom fluid photo reel; paper-textured layouts; and a horizontal creative-process sequence. All photography is from the existing portfolio. The opening screen appears once per session and can be replayed from the footer. A small hidden collection makes the opening screen's invitation real.
+The design combines a black, white, and red opening screen; liquid-glass squircle navigation; paper-textured layouts; and a horizontal creative-process sequence. All photography is from the existing portfolio. The opening screen appears once per session and can be replayed from the footer. A small hidden collection makes the opening screen's invitation real.
+
+The homepage is text-led, without photographs or a reel. Every visible page is available in English and Persian under `/fa/`, with a sliding language switch in the header and startup. Persian uses locally hosted, OFL-licensed Vazirmatn and right-to-left layouts. Glass controls use RGB edge displacement and chromatic separation with a clear centre; browsers without SVG backdrop filters retain clear specular glass.
 
 The gallery has 40 unique photographs, category filters, an accessible lightbox, arrow-key navigation, and swipe support. One duplicate and a misspelled category have been corrected. Contact actions use the existing published contact details. Academic template text and placeholder links have been removed, and the content is grouped into readable sections.
+
+Process photographs open at full resolution in the lightbox, with arrow keys and swipe navigation.
 
 The process section uses a pinned horizontal sequence on sufficiently large desktop viewports. Smaller screens and reduced-motion users get native horizontal scrolling, with touch, keyboard, and previous/next controls. The 404 page retains an optional game, with keyboard input limited to its focused board.
 
@@ -34,7 +38,7 @@ npm run check
 
 Preview: http://127.0.0.1:4173
 
-Source content and design live in `site/`. `scripts/build.mjs` generates the seven public pages, shared CSS/JS, and the gallery/reel data. All fonts, scripts, and images are self-hosted. GSAP and ScrollTrigger are vendored under `assets/vendor/gsap/`, with their original license headers retained.
+Source content and design live in `site/`. `scripts/build.mjs` generates the fourteen public pages (seven in each language), shared CSS/JS, and gallery data. All fonts, scripts, and images are self-hosted. GSAP and ScrollTrigger are vendored under `assets/vendor/gsap/`, with their original license headers retained.
 
 ## Original migration and other pages
 

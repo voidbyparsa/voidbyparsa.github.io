@@ -6,18 +6,18 @@ The seven pages in the public header/footer: Home `/`, Gallery `/gallary/`, My p
 
 ## Visual plan
 
-Palette: paper `#e6e5e0`, ink `#191b1e`, black `#08090b`, red `#bc343a`, muted ink `#62635f`, and white glass edges. Use photography as the principal source of color. The user's later direction adds paper textures and bold full-screen typography, so the editorial pages use light paper while the startup, reel, and footer establish the black/white/red identity.
+Palette: paper `#e6e5e0`, ink `#191b1e`, black `#08090b`, red `#bc343a`, muted ink `#62635f`, and white glass edges. Use photography as the principal source of color. The user's later direction adds paper textures and bold full-screen typography, so the editorial pages use light paper while the startup and footer establish the black/white/red identity.
 
 Typography: local Switzer, regular/medium/semibold. Large, tightly set name and page titles; ordinary sentence-case section headings; body text around 18px with 1.65 line height and constrained reading width. Keep the original VOID wordmark.
 
-Layout: an inset floating glass navigation bar, a portrait-led asymmetrical home, a proper photography contact sheet, horizontal paper chapters for process, a biography with useful practice details, direct contact options, a structured academic profile, and a clear not-found page with an optional small game. Squircle controls use distinct corner radii appropriate to size and layered specular edges, backplate blur, and pointer-responsive highlights.
+Layout: an inset floating glass navigation bar, a text-led editorial home, a proper photography contact sheet, horizontal paper chapters for process, a biography with useful practice details, direct contact options, a structured academic profile, and a clear not-found page with an optional small game. Squircle controls use distinct corner radii appropriate to size and layered specular edges, clear RGB edge refraction, and pointer-responsive highlights.
 
-The startup follows the exact wording and four-line composition in the user-supplied reference, adapted to black/white/red. Its entrance and exit are coordinated curtain/type/button sequences. Show once per session, allow Escape dismissal, respect reduced motion, and provide a replay control. The showcase uses a locally rendered fluid-displacement transition between the user's photographs, with explicit expanded playback and pause controls. Reference video is not reused.
+The startup follows the exact wording and four-line composition in the user-supplied reference, adapted to black/white/red. Its entrance and exit are coordinated curtain/type/button sequences. Show once per session, allow Escape dismissal, respect reduced motion, and provide a replay control. The homepage has no photographs or reel, per the latest direction. Photography belongs in the gallery and clickable process chapters.
 
 ```
 Home:     [ VOID | primary navigation | Contact ]
-          [ name + introduction       | portrait ]
-          [ large photography pair / smaller study ]
+          [ oversized name + introduction / glass links ]
+          [ generous editorial space ]
           [ about statement           | page links ]
           [ contact invitation / shared footer ]
 Gallery:  [ clear title / filters in glass dock ]
@@ -55,3 +55,9 @@ No reference artwork, code, or branding is reused. The startup wording is reprod
 ## Quality criteria
 
 All seven pages usable at 360, 390, 768, and 1440px. One meaningful H1 and one main landmark per page. Visible keyboard focus, labelled controls, working menu focus management, native-dialog lightbox with Escape and arrow navigation, functional contact/copy actions, reduced-motion support, no horizontal overflow or broken images. All UI fonts, scripts, and media remain self-hosted. Existing unlisted pages and original asset checksums remain intact.
+
+## Bilingual prismatic revision
+
+The selected treatment is Prismatic lens: a clear centre with RGB displacement concentrated around the curved edges. SVG channel separation refracts the backdrop without a frosted blur. Each glass surface receives a normal map matched to its measured dimensions. Browser support for SVG backdrop filters varies; crisp transparent highlights remain as the fallback. All seven visible pages have Persian counterparts and a paired, draggable language switch in the header and startup. Vazirmatn is self-hosted under OFL.
+
+The build and static checks pass. Native visual review of this revision was blocked by the app automatic approval service returning HTTP 404; no visual confirmation is claimed.
