@@ -29,4 +29,6 @@ for (const page of manifest.pages) {
   }
 }
 assert.equal(manifest.pages.length, 34);
+const scanAlias = await fs.readFile(path.join(root, 'scan.html'), 'utf8');
+assert(scanAlias.includes('data-void-route') && scanAlias.includes('/scan.html'), 'Missing scan entry alias');
 console.log(`Verified ${manifest.pages.length} English pages, ${manifest.assets.length} asset checksums, and ${modules} JavaScript modules. No iframe wrapper or original-host page dependencies.`);

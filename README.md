@@ -17,6 +17,8 @@ Preview: http://127.0.0.1:4173
 
 GitHub Pages serves the repository root. `.nojekyll` ensures the original asset filenames are served directly. Individual routes contain their own `index.html`; `404.html` preserves the custom not-found experience.
 
+The existing separate `voidbyparsa/scan` Pages project takes precedence at `/scan/`. The migrated scan page is also available at [scan.html](https://voidbyparsa.github.io/scan.html). Updating the separate entry repository requires additional GitHub write access; its prepared redirect could not be published because GitHub returned 403. The scan content and assets are fully included here.
+
 ## Structure
 
 - `index.html` and route folders: complete pages, styles, and initial animation data.
