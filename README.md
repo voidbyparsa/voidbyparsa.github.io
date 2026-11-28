@@ -1,31 +1,48 @@
 # VOID — Parsa Solhjoo
 
-English portfolio hosted directly on [GitHub Pages](https://voidbyparsa.github.io/).
+A photography and visual design portfolio, rebuilt as a self-hosted static website.
 
-The previous single-page iframe has been replaced by the published portfolio: 34 English pages and 703 local assets, including the original images, fonts, custom components, animation runtime, page transitions, gallery filters, and photo lightbox. The original published HTML, CSS, and JavaScript are retained to preserve the design and behavior.
+## The new public portfolio
 
-## Preview and verify
+The seven pages visible from the header and footer share a new design system:
 
-Requires Node.js 20 or later. No package installation or build is needed.
+| Page | Address |
+| --- | --- |
+| Home | `/` |
+| Gallery | `/gallary/` — original incoming address retained |
+| My process | `/personal/` |
+| About | `/about/` |
+| Academic | `/academic/` |
+| Contact | `/contact/` |
+| 404 | `/404/` and `404.html` |
+
+The design combines a black, white, and red opening screen; liquid-glass squircle navigation; a custom fluid photo reel; paper-textured layouts; and a horizontal creative-process sequence. All photography is from the existing portfolio. The opening screen appears once per session and can be replayed from the footer. A small hidden collection makes the opening screen's invitation real.
+
+The gallery has 40 unique photographs, category filters, an accessible lightbox, arrow-key navigation, and swipe support. One duplicate and a misspelled category have been corrected. Contact actions use the existing published contact details. Academic template text and placeholder links have been removed, and the content is grouped into readable sections.
+
+The process section uses a pinned horizontal sequence on sufficiently large desktop viewports. Smaller screens and reduced-motion users get native horizontal scrolling, with touch, keyboard, and previous/next controls. The 404 page retains an optional game, with keyboard input limited to its focused board.
+
+## Build, preview, and check
+
+Requires Node.js 20 or later. No dependency installation is needed.
 
 ```sh
+npm run build
 npm start
 npm run check
 ```
 
 Preview: http://127.0.0.1:4173
 
-GitHub Pages serves the repository root. `.nojekyll` ensures the original asset filenames are served directly. Individual routes contain their own `index.html`; `404.html` preserves the custom not-found experience.
+Source content and design live in `site/`. `scripts/build.mjs` generates the seven public pages, shared CSS/JS, and the gallery/reel data. All fonts, scripts, and images are self-hosted. GSAP and ScrollTrigger are vendored under `assets/vendor/gsap/`, with their original license headers retained.
 
-The existing separate `voidbyparsa/scan` Pages project takes precedence at `/scan/`. The migrated scan page is also available at [scan.html](https://voidbyparsa.github.io/scan.html). Updating the separate entry repository requires additional GitHub write access; its prepared redirect could not be published because GitHub returned 403. The scan content and assets are fully included here.
+## Original migration and other pages
 
-## Structure
+The repository also retains the original published Framer migration: 34 English pages and 703 original asset/data files. Unlisted shop, scan, project-detail, and other pages are outside the redesign. Their original assets are protected by checksums in `docs/asset-manifest.json`.
 
-- `index.html` and route folders: complete pages, styles, and initial animation data.
-- `assets/`: locally hosted images, fonts, and compiled JavaScript modules.
-- `docs/asset-manifest.json`: original asset URLs, source checksums, local checksums, and page inventory.
-- `docs/DESIGN.md`: captured visual system and preservation notes.
+The separate `voidbyparsa/scan` Pages project controls `/scan/`; the independent migrated entry is also available at [scan.html](https://voidbyparsa.github.io/scan.html). The separate repository requires additional write access to switch its old entry. The original shop's checkout remains unconfigured.
 
-This is a self-hosted copy of the published website, not the editable Framer project. It does not synchronize with later Framer edits. External social/contact links and the original shop interactions are preserved. The original shop reports a missing shop URL/access token; checkout remains unconfigured, as it was on the original site.
+GitHub Pages serves the repository root. `.nojekyll` preserves asset paths. The site does not synchronize with later changes in Framer.
 
-Migration changes are limited to local asset URLs, GitHub Pages routing, canonical/search URLs, English-only locale configuration, and removal of hosting analytics and editor instrumentation. Animation timings, shaders, easing, component behavior, styling, and artwork remain from the published site.
+See `site/DESIGN.md` and `docs/REDESIGN-REVIEW.md` for direction, references, changes, and verification status.
+
