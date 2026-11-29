@@ -113,6 +113,12 @@ const category = { object:'اشیا', nature:'طبیعت', urban:'شهر', macro
 const chapterNames = Object.fromEntries(processChapters.map((row,i)=>[row[0].toLowerCase(),chapterTranslations[i][0]]));
 const digits = value => String(value).replace(/\d/g, n=>'۰۱۲۳۴۵۶۷۸۹'[n]);
 faPhrases.set('VOID','VOID');
+faPhrases.set('Enter the VOID','ورود به VOID');
+faPhrases.set('Close fullscreen effect','بستن نمای تمام‌صفحه');
+faPhrases.set('Pulse the VOID','نشان VOID را به تپش درآورید');
+faPhrases.set('Inside the VOID.','درون VOID.');
+faPhrases.set('Move your cursor or drag to explore.','برای کشف این فضا، نشانگر را حرکت دهید یا انگشتتان را بکشید.');
+faPhrases.set('Tap the skull to pulse.','برای ایجاد تپش، جمجمه را لمس کنید.');
 faPhrases.set('Animate the VOID skull','نشان جمجمهٔ VOID را حرکت دهید');
 faPhrases.set('VOID skull logo','نشان جمجمهٔ VOID');
 faPhrases.set('VOID skull logo — Parsa Solhjoo, visual design and photography','نشان جمجمهٔ VOID — پارسا صلح‌جو، طراحی بصری و عکاسی');

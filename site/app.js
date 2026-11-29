@@ -16,6 +16,7 @@
   const announce = message => { const status = $('#action-status'); if (status) status.textContent = message; };
   let pageStarted = false;
   let smoothScroll = null;
+  let closeWorld = null;
   function syncScrolling() {
     if (!smoothScroll) return;
     if ($('dialog[open]')) smoothScroll.stop();
@@ -77,15 +78,16 @@
     syncScrolling();
     $('#startup-enter').focus({ preventScroll: true });
     if (gsap && !reduceMotion()) {
-      const opening = gsap.timeline({ defaults: { ease: 'power4.out' } });
+      const opening = gsap.timeline({ defaults: { ease: 'power4.out' }, onComplete: () => document.documentElement.classList.remove('intro-pending') });
       opening.fromTo(startup, { yPercent: 100 }, { yPercent: 0, duration: .85 }, 0)
         .fromTo($$('h2 > span', startup), { y: 65, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .85, stagger: .055 }, .22)
         .fromTo($('p', startup), { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: .65 }, .64)
         .fromTo($('#startup-enter'), { autoAlpha: 0, scale: .84, y: 25 }, { autoAlpha: 1, scale: 1, y: 0, duration: .75, ease: 'back.out(1.5)' }, .72);
-    }
+    } else document.documentElement.classList.remove('intro-pending');
   }
   function leaveIntro() {
     if (!startup?.open || leavingIntro) return;
+    document.documentElement.classList.remove('intro-pending');
     leavingIntro = true;
     try { sessionStorage.setItem('void-intro-seen-v2', '1'); } catch {}
     const finish = () => {
@@ -116,6 +118,7 @@
     if (gsap && !reduceMotion()) gsap.fromTo(dialog, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: .35, ease: 'power3.out' });
   }
   function closeDialog(dialog) {
+    if (dialog?.id === 'void-world' && closeWorld) return closeWorld();
     if (!dialog?.open || dialog.dataset.closing) return;
     dialog.dataset.closing = 'true';
     const finish = () => { dialog.close(); delete dialog.dataset.closing; if (gsap) gsap.set(dialog, { clearProps: 'opacity,visibility,transform' }); };
@@ -124,7 +127,7 @@
   }
   $$('dialog:not(#startup)').forEach(dialog => {
     dialog.addEventListener('cancel', event => { event.preventDefault(); closeDialog(dialog); });
-    dialog.addEventListener('click', event => { if (event.target === dialog && !['lightbox', 'reel-dialog'].includes(dialog.id)) closeDialog(dialog); });
+    dialog.addEventListener('click', event => { if (event.target === dialog && !['lightbox', 'reel-dialog', 'void-world'].includes(dialog.id)) closeDialog(dialog); });
   });
   $$('[data-close]').forEach(button => button.addEventListener('click', () => closeDialog(document.getElementById(button.dataset.close))));
   const menu = $('#mobile-menu');
@@ -414,10 +417,89 @@
       scene.addEventListener('pointerleave',reset);
       return () => {scene.removeEventListener('pointermove',move);scene.removeEventListener('pointerleave',reset);gsap.set(card,{clearProps:'transform'});};
     });
-    card.addEventListener('click', () => {
-      if (reduceMotion()) return;
-      gsap.fromTo(card,{rotationX:12,rotationY:-18,scale:.94},{rotationX:0,rotationY:0,scale:1,duration:1,ease:'elastic.out(1,.55)',overwrite:true});
+    const world = $('#void-world');
+    if (!world) return;
+    const stage = $('#world-stage'), hero = $('#world-hero'), tilt = $('#world-tilt');
+    const canvas = $('#world-space'), context = canvas.getContext('2d');
+    let frame=0, last=0, elapsed=0, width=0, height=0, stars=[], pointer=null, blockPulseUntil=0;
+    let targetX=0, targetY=0, angleX=0, angleY=0;
+    function resize() {
+      width=world.clientWidth;height=world.clientHeight;
+      const ratio=Math.min(devicePixelRatio||1,1.5);
+      canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);
+      context.setTransform(ratio,0,0,ratio,0,0);
+      stars=Array.from({length:width<700?70:120},(_,i)=>({x:(Math.random()-.5)*width*2.4,y:(Math.random()-.5)*height*2.4,z:Math.random()*900,red:i%9===0}));
+    }
+    function draw(time) {
+      frame=0;
+      if(!world.open||document.hidden)return;
+      const dt=last?Math.min((time-last)/1000,.05):0;last=time;elapsed+=dt;
+      context.clearRect(0,0,width,height);
+      for(const star of stars){
+        if(!reduceMotion()){star.z-=dt*48;if(star.z<0)star.z+=900;}
+        const scale=550/(550+star.z),x=width/2+star.x*scale,y=height/2+star.y*scale;
+        context.globalAlpha=.22+(1-star.z/900)*.55;context.fillStyle=star.red?'#ef5368':'#f5f1ea';
+        context.beginPath();context.arc(x,y,.6+scale*.8,0,Math.PI*2);context.fill();
+      }
+      if(!reduceMotion()){
+        angleX+=(targetX-angleX)*.09;angleY+=(targetY-angleY)*.09;
+        tilt.style.transform=`rotateX(${angleX+Math.sin(elapsed*.55)*4}deg) rotateY(${angleY+Math.sin(elapsed*.35)*7}deg)`;
+        frame=requestAnimationFrame(draw);
+      }else tilt.style.transform='none';
+    }
+    function startWorld() {if(!frame){last=0;frame=requestAnimationFrame(draw);}}
+    function stopWorld() {cancelAnimationFrame(frame);frame=0;last=0;}
+    function enterWorld() {
+      if(world.open)return;
+      const origin=card.getBoundingClientRect();
+      gsap.set([world,hero],{clearProps:'opacity,visibility,transform'});
+      world.showModal();syncScrolling();resize();startWorld();
+      targetX=targetY=angleX=angleY=elapsed=0;
+      $('#world-close').focus({preventScroll:true});
+      if(reduceMotion())return;
+      const target=hero.getBoundingClientRect();
+      gsap.fromTo(world,{opacity:0},{opacity:1,duration:.35,ease:'power2.out'});
+      gsap.fromTo(hero,{x:origin.left+origin.width/2-target.left-target.width/2,y:origin.top+origin.height/2-target.top-target.height/2,scale:origin.width/target.width,rotationY:-65,rotationZ:-6},{x:0,y:0,scale:1,rotationY:0,rotationZ:0,duration:1.15,ease:'power4.inOut'});
+      gsap.fromTo('.world-copy',{y:18,opacity:0},{y:0,opacity:1,duration:.7,delay:.6,ease:'power3.out'});
+    }
+    let cardPress=null;
+    card.addEventListener('pointerdown',event=>{if(event.isPrimary&&event.button===0)cardPress={id:event.pointerId,x:event.clientX,y:event.clientY};});
+    card.addEventListener('pointercancel',()=>{cardPress=null;});
+    card.addEventListener('pointerup',event=>{const press=cardPress;cardPress=null;if(press?.id===event.pointerId&&Math.hypot(event.clientX-press.x,event.clientY-press.y)<12)enterWorld();});
+    card.addEventListener('click',enterWorld);
+    closeWorld=()=>{
+      if(!world.open||world.dataset.closing)return;
+      world.dataset.closing='true';
+      const finish=()=>{stopWorld();world.close();delete world.dataset.closing;gsap.set([world,hero],{clearProps:'opacity,visibility,transform'});card.focus({preventScroll:true});};
+      if(reduceMotion())return finish();
+      gsap.killTweensOf([world,hero]);
+      gsap.to(hero,{scale:.65,rotationY:65,opacity:0,duration:.5,ease:'power3.in'});
+      gsap.to(world,{opacity:0,duration:.45,delay:.15,onComplete:finish});
+    };
+    stage.addEventListener('pointerdown',event=>{
+      if(!event.isPrimary)return;
+      pointer={id:event.pointerId,x:event.clientX,y:event.clientY,moved:false};
     });
+    stage.addEventListener('pointermove',event=>{
+      if(reduceMotion())return;
+      if(event.pointerType!=='mouse'&&pointer?.id!==event.pointerId)return;
+      const bounds=stage.getBoundingClientRect();
+      targetY=Math.max(-28,Math.min(28,((event.clientX-bounds.left)/bounds.width-.5)*56));
+      targetX=Math.max(-20,Math.min(20,-((event.clientY-bounds.top)/bounds.height-.5)*40));
+      if(pointer&&Math.hypot(event.clientX-pointer.x,event.clientY-pointer.y)>8){pointer.moved=true;stage.setPointerCapture(event.pointerId);}
+    });
+    const release=event=>{if(pointer?.id!==event.pointerId)return;if(pointer.moved)blockPulseUntil=performance.now()+350;pointer=null;targetX=targetY=0;};
+    stage.addEventListener('pointerup',release);stage.addEventListener('pointercancel',release);
+    stage.addEventListener('pointerleave',()=>{if(!pointer)targetX=targetY=0;});
+    $('#world-pulse').addEventListener('click',()=>{
+      if(reduceMotion()||performance.now()<blockPulseUntil)return;
+      gsap.fromTo(hero,{scale:.92},{scale:1,duration:1.1,ease:'elastic.out(1,.45)',overwrite:true});
+      gsap.fromTo('.world-ring',{opacity:.9},{opacity:.25,duration:1.2,overwrite:true});
+    });
+    new ResizeObserver(()=>{if(world.open){resize();if(reduceMotion())startWorld();}}).observe(world);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)stopWorld();else if(world.open)startWorld();});
+    world.addEventListener('close',stopWorld);
+    motionPreference.addEventListener('change',()=>{if(world.open)startWorld();});
   }
 
   function setupGame() {
