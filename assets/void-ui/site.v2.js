@@ -421,7 +421,7 @@
     if (!world) return;
     const stage = $('#world-stage'), hero = $('#world-hero'), tilt = $('#world-tilt');
     const canvas = $('#world-space'), context = canvas.getContext('2d');
-    let frame=0, last=0, elapsed=0, width=0, height=0, stars=[], pointer=null, blockPulseUntil=0;
+    let frame=0, last=0, elapsed=0, width=0, height=0, stars=[], sparks=[], waves=[], pointer=null, blockPulseUntil=0, energy=0;
     let targetX=0, targetY=0, angleX=0, angleY=0;
     function resize() {
       width=world.clientWidth;height=world.clientHeight;
@@ -436,11 +436,17 @@
       const dt=last?Math.min((time-last)/1000,.05):0;last=time;elapsed+=dt;
       context.clearRect(0,0,width,height);
       for(const star of stars){
-        if(!reduceMotion()){star.z-=dt*48;if(star.z<0)star.z+=900;}
-        const scale=550/(550+star.z),x=width/2+star.x*scale,y=height/2+star.y*scale;
+        if(!reduceMotion()){star.z-=dt*(48+energy*650);if(star.z<0)star.z+=900;}
+        const scale=550/(550+star.z),x=width/2+star.x*scale+angleY*scale*2,y=height*.43+star.y*scale-angleX*scale*2;
         context.globalAlpha=.22+(1-star.z/900)*.55;context.fillStyle=star.red?'#ef5368':'#f5f1ea';
         context.beginPath();context.arc(x,y,.6+scale*.8,0,Math.PI*2);context.fill();
+        if(energy>.05){context.strokeStyle=star.red?'#ef5368':'#cbbaff';context.lineWidth=scale;context.beginPath();context.moveTo(x,y);context.lineTo(x+(x-width/2)*energy*.08,y+(y-height*.43)*energy*.08);context.stroke();}
       }
+      energy=Math.max(0,energy-dt*.65);
+      for(const wave of waves){wave.life-=dt;wave.radius+=dt*240;context.globalAlpha=Math.max(0,wave.life)*.55;context.strokeStyle=wave.red?'#ff657e':'#c6adff';context.lineWidth=1.4;context.beginPath();context.ellipse(wave.x,wave.y,wave.radius,wave.radius*.65,wave.spin,0,Math.PI*2);context.stroke();}
+      waves=waves.filter(wave=>wave.life>0);
+      for(const spark of sparks){spark.life-=dt;spark.x+=spark.vx*dt;spark.y+=spark.vy*dt;spark.vx*=Math.pow(.35,dt);spark.vy*=Math.pow(.35,dt);context.globalAlpha=Math.max(0,spark.life)*.8;context.fillStyle=spark.red?'#ff657e':'#d6c6ff';context.beginPath();context.arc(spark.x,spark.y,spark.size,0,Math.PI*2);context.fill();}
+      sparks=sparks.filter(spark=>spark.life>0);
       if(!reduceMotion()){
         angleX+=(targetX-angleX)*.09;angleY+=(targetY-angleY)*.09;
         tilt.style.transform=`rotateX(${angleX+Math.sin(elapsed*.55)*4}deg) rotateY(${angleY+Math.sin(elapsed*.35)*7}deg)`;
@@ -454,7 +460,7 @@
       const origin=card.getBoundingClientRect();
       gsap.set([world,hero],{clearProps:'opacity,visibility,transform'});
       world.showModal();syncScrolling();resize();startWorld();
-      targetX=targetY=angleX=angleY=elapsed=0;
+      targetX=targetY=angleX=angleY=elapsed=energy=0;sparks=[];waves=[];
       $('#world-close').focus({preventScroll:true});
       if(reduceMotion())return;
       const target=hero.getBoundingClientRect();
@@ -486,6 +492,7 @@
       const bounds=stage.getBoundingClientRect();
       targetY=Math.max(-28,Math.min(28,((event.clientX-bounds.left)/bounds.width-.5)*56));
       targetX=Math.max(-20,Math.min(20,-((event.clientY-bounds.top)/bounds.height-.5)*40));
+      if(pointer&&sparks.length<100){const box=world.getBoundingClientRect();sparks.push({x:event.clientX-box.left,y:event.clientY-box.top,vx:(Math.random()-.5)*35,vy:(Math.random()-.5)*35,life:.65,size:1.4,red:Math.random()>.5});}
       if(pointer&&Math.hypot(event.clientX-pointer.x,event.clientY-pointer.y)>8){pointer.moved=true;stage.setPointerCapture(event.pointerId);}
     });
     const release=event=>{if(pointer?.id!==event.pointerId)return;if(pointer.moved)blockPulseUntil=performance.now()+350;pointer=null;targetX=targetY=0;};
@@ -493,7 +500,12 @@
     stage.addEventListener('pointerleave',()=>{if(!pointer)targetX=targetY=0;});
     $('#world-pulse').addEventListener('click',()=>{
       if(reduceMotion()||performance.now()<blockPulseUntil)return;
-      gsap.fromTo(hero,{scale:.92},{scale:1,duration:1.1,ease:'elastic.out(1,.45)',overwrite:true});
+      const bounds=hero.getBoundingClientRect(),box=world.getBoundingClientRect(),x=bounds.left+bounds.width/2-box.left,y=bounds.top+bounds.height/2-box.top;
+      energy=1;
+      waves=Array.from({length:3},(_,i)=>({x,y,radius:30+i*28,life:1.3-i*.15,red:i===0,spin:i*.8}));
+      const count=width<700?36:60;
+      sparks=Array.from({length:count},(_,i)=>{const a=i/count*Math.PI*2,speed=70+Math.random()*160;return {x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:.7+Math.random()*.55,size:1+Math.random()*1.6,red:i%3===0};});
+      gsap.fromTo(hero,{scale:.87,rotationZ:-5},{scale:1,rotationZ:0,duration:1.1,ease:'elastic.out(1,.45)',overwrite:true});
       gsap.fromTo('.world-ring',{opacity:.9},{opacity:.25,duration:1.2,overwrite:true});
     });
     new ResizeObserver(()=>{if(world.open){resize();if(reduceMotion())startWorld();}}).observe(world);

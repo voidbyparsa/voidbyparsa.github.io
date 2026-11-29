@@ -58,3 +58,5 @@ See `site/DESIGN.md` and `docs/REDESIGN-REVIEW.md` for direction, references, ch
 The opening screen now uses bundled Archivo Black for English and a heavy Persian display treatment, with staggered zigzag lines. The tools list includes TouchDesigner and Framer in both languages.
 
 The initial page markup paints the startup background before styles and animation scripts load. The homepage skull opens a fullscreen CSS 3D scene with orbiting rings, projected particles, pointer/drag interaction, and a reduced-motion fallback. A fixed difference-blended dot layer maintains contrast across light sections and the dark footer.
+
+The fullscreen secret uses a safe-area-aware phone layout, a landscape arrangement, touch trails, expanding pulse rings and a bounded particle burst. The discovery message and contact link are translated into Persian. Interaction inspiration: Bruno Simon’s mobile controls (https://www.bruno-simon.com/) and Codrops Interactive Particles (https://tympanus.net/Tutorials/InteractiveParticles/).

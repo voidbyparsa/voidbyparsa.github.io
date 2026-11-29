@@ -158,3 +158,9 @@ export function localizeFa(html) {
     });
   }).join('');
 }
+
+faPhrases.set('There you go.','بفرما.');
+faPhrases.set('You found the secret.','راز رو پیدا کردی.');
+faPhrases.set('Drag to bend space. Tap the skull to unleash it.','انگشتت رو بکش تا فضا خم بشه. جمجمه رو لمس کن تا رها بشه.');
+faPhrases.set('Move to bend space. Click the skull to unleash it.','نشانگر رو حرکت بده تا فضا خم بشه. روی جمجمه بزن تا رها بشه.');
+faPhrases.set('Text me “the void is nigh”','بهم پیام بده «the void is nigh»');
