@@ -56,7 +56,11 @@ for (const match of stylesheet.matchAll(/url\(["']?([^"')]+)["']?\)/g)) {
 }
 const home = await fs.readFile(path.join(root, 'index.html'), 'utf8');
 assert(!home.includes('play-reel'), 'Reel must be removed');
-assert(!/<img\b/.test(home.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1]), 'Homepage must not contain photographs');
+const homeMain = home.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
+for (const image of homeMain.matchAll(/<img\b[^>]*src="([^"]+)"/g)) {
+  assert(image[1].startsWith('/assets/brand/'), 'Homepage must not contain portfolio photographs');
+}
+assert(homeMain.includes('id="skull-card"'), 'Missing requested interactive skull card');
 for (const route of ['', 'gallary/', 'personal/', 'about/', 'academic/', 'contact/', '404/']) {
   for (const language of ['en', 'fa']) {
     const prefix = language === 'fa' ? 'fa/' : '';
@@ -92,4 +96,4 @@ for (const id of ['home', 'gallery', 'process', 'about', 'academic', 'contact', 
     else await fs.access(path.join(root, url));
   }
 }
-console.log(`Verified 14 bilingual public pages, 10 full-size process links, text-only home, RGB glass, ${manifest.assets.length} original asset checksums, and ${modules} original modules.`);
+console.log(`Verified 14 bilingual public pages, 10 full-size process links, home without portfolio photos, RGB glass, ${manifest.assets.length} original asset checksums, and ${modules} original modules.`);

@@ -91,6 +91,7 @@ const chapterTranslations = [
 const toolTranslations = [
   ['ادوبی فتوشاپ','طراحی بصری و تصویرسازی'],['ادوبی ایلاستریتور','تصویرسازی و هویت بصری'],['فیگما','طراحی رابط و محصول'],['ادوبی لایت‌روم','عکاسی و پرداخت نهایی تصویر'],['داوینچی ریزالو','فیلم، رنگ و پس‌تولید'],['افینیتی','طراحی گرافیک و کار خلاقه'],['نوشن','پژوهش و سازمان‌دهی'],['جریان‌های کاری هوش مصنوعی','کاوش و تولید خلاقه'],
 ];
+toolTranslations.push(['تاچ‌دیزاینر','تصاویر تعاملی و تجربه‌های بلادرنگ'],['فریمر','وب‌سایت‌های تعاملی و نمونه‌سازی']);
 const interestTranslations = [
   ['روان‌شناسی تحلیلی','روان‌شناسی یونگی، کهن‌الگوها، نمادپردازی، ناخودآگاه و تفسیرهای معاصر روان‌شناسی تحلیلی.'],
   ['روان‌شناسی روان‌پویشی','نظریهٔ فروید، عقده‌ها، تجربه‌های رشدی، فرایندهای ناخودآگاه و تعارض روانی.'],
@@ -112,6 +113,8 @@ const category = { object:'اشیا', nature:'طبیعت', urban:'شهر', macro
 const chapterNames = Object.fromEntries(processChapters.map((row,i)=>[row[0].toLowerCase(),chapterTranslations[i][0]]));
 const digits = value => String(value).replace(/\d/g, n=>'۰۱۲۳۴۵۶۷۸۹'[n]);
 faPhrases.set('VOID','VOID');
+faPhrases.set('Animate the VOID skull','نشان جمجمهٔ VOID را حرکت دهید');
+faPhrases.set('VOID skull logo','نشان جمجمهٔ VOID');
 faPhrases.set('VOID skull logo — Parsa Solhjoo, visual design and photography','نشان جمجمهٔ VOID — پارسا صلح‌جو، طراحی بصری و عکاسی');
 const decode = value => value.replaceAll('&amp;','&').replaceAll('&quot;','"').replaceAll('&#39;',"'").replaceAll('&#x27;',"'").replaceAll('&lt;','<').replaceAll('&gt;','>');
 const encode = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');

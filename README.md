@@ -16,11 +16,11 @@ The seven pages visible from the header and footer share a new design system:
 | Contact | `/contact/` |
 | 404 | `/404/` and `404.html` |
 
-The supplied VOID skull identity is used in the header, footer, startup and mobile navigation. Favicon, home-screen icons and the 1200×630 social image use exports from the original reference sheet. A quiet dot matrix sits beneath the paper layouts. Dot pitch is 44px on desktop and 40px on phones, exactly twice the preceding 22px/20px pitch.
+The supplied VOID skull identity is used in the header, footer, startup and mobile navigation. Favicon, home-screen icons and the 1200×630 social image use exports from the original reference sheet. A quiet, viewport-fixed dot matrix sits beneath the scrolling content. Dot pitch is 44px on desktop and 40px on phones, exactly twice the preceding 22px/20px pitch.
 
 The design combines a black, white, and red opening screen; liquid-glass squircle navigation; paper-textured layouts; and a horizontal creative-process sequence. All photography is from the existing portfolio. The opening screen appears once per session and can be replayed from the footer. A small hidden collection makes the opening screen's invitation real.
 
-The homepage is text-led, without photographs or a reel. Every visible page is available in English and Persian under `/fa/`, with a sliding language switch in the header and startup. Persian uses locally hosted, OFL-licensed Vazirmatn and right-to-left layouts. Glass controls use RGB edge displacement and chromatic separation with a clear centre; browsers without SVG backdrop filters retain clear specular glass.
+The homepage is text-led, without portfolio photographs or a reel. The supplied skull sits in an interactive glass card: mouse tilt on desktop and gentle floating/tap motion on phones. Reduced-motion preferences disable the motion. Every visible page is available in English and Persian under `/fa/`, with a sliding language switch in the header and startup. Persian uses locally hosted, OFL-licensed Vazirmatn and right-to-left layouts. Glass controls use RGB edge displacement and chromatic separation with a clear centre; browsers without SVG backdrop filters retain clear specular glass.
 
 The gallery has 40 unique photographs, category filters, an accessible lightbox, arrow-key navigation, and swipe support. One duplicate and a misspelled category have been corrected. Contact actions use the existing published contact details. Academic template text and placeholder links have been removed, and the content is grouped into readable sections.
 
@@ -28,7 +28,7 @@ Process photographs open at full resolution in the lightbox, with arrow keys and
 
 Desktop wheel scrolling on fine-pointer devices uses locally hosted Lenis 1.3.29, synchronized with GSAP. Phones and tablets use native scrolling without a Lenis instance; reduced-motion preferences disable interpolation. Open dialogs pause page scrolling, and process arrows use the same scroll controller.
 
-The process section uses a pinned horizontal sequence on sufficiently large desktop viewports. Smaller screens and reduced-motion users get native horizontal momentum scrolling with proximity snapping, keyboard and previous/next controls. Touch gestures stay entirely with the browser; only mouse dragging has custom pointer handling. Arrow controls target the same card centres as CSS snapping, and counters use the nearest visible card. Persian chapters run right to left on both native and pinned layouts, with matching arrows, keyboard direction and progress origin. The 404 page retains an optional game, with keyboard input limited to its focused board.
+Scrolling down through the process section drives a pinned horizontal sequence on desktop and portrait phones. Compact phone cards fit beneath the header; after the last card, normal vertical scrolling resumes. Persian proceeds right to left. Short landscape viewports and reduced-motion users get native horizontal momentum scrolling with proximity snapping, keyboard and previous/next controls. Touch gestures stay entirely with the browser; only mouse dragging has custom pointer handling. Arrow controls target the same card centres as CSS snapping, and counters use the nearest visible card. Persian chapters run right to left on both native and pinned layouts, with matching arrows, keyboard direction and progress origin. The 404 page retains an optional game, with keyboard input limited to its focused board.
 
 ## Build, preview, and check
 
@@ -54,3 +54,5 @@ GitHub Pages serves the repository root. `.nojekyll` preserves asset paths. The 
 
 See `site/DESIGN.md` and `docs/REDESIGN-REVIEW.md` for direction, references, changes, and verification status.
 
+
+The opening screen now uses bundled Archivo Black for English and a heavy Persian display treatment, with staggered zigzag lines. The tools list includes TouchDesigner and Framer in both languages.

@@ -9,7 +9,10 @@
   const categoryLabel = value => isFa ? ({object:'اشیا',macro:'ماکرو',urban:'شهری',nature:'طبیعت',all:'همه'})[value] || value : value;
   const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
   const reduceMotion = () => motionPreference.matches;
-  if (gsap && window.ScrollTrigger) gsap.registerPlugin(window.ScrollTrigger);
+  if (gsap && window.ScrollTrigger) {
+    gsap.registerPlugin(window.ScrollTrigger);
+    window.ScrollTrigger.config({ ignoreMobileResize: true });
+  }
   const announce = message => { const status = $('#action-status'); if (status) status.textContent = message; };
   let pageStarted = false;
   let smoothScroll = null;
@@ -235,11 +238,14 @@
     };
     if (gsap && window.ScrollTrigger) {
       const media = gsap.matchMedia();
-      media.add('(hover: hover) and (pointer: fine) and (min-width: 1000px) and (min-height: 760px) and (prefers-reduced-motion: no-preference)', () => {
+      media.add('(max-width: 640px) and (min-height: 640px) and (prefers-reduced-motion: no-preference), (min-width: 641px) and (min-height: 760px) and (prefers-reduced-motion: no-preference)', () => {
         viewport.scrollLeft = 0;
         section.classList.add('is-pinned');
         tween = gsap.to(track, { x: () => (isFa ? 1 : -1) * (track.scrollWidth - viewport.clientWidth), ease: 'none', scrollTrigger: {
-          trigger: section, start: 'top 112px', end: () => `+=${track.scrollWidth - viewport.clientWidth}`, pin: true, scrub: .25, invalidateOnRefresh: true,
+          trigger: section,
+          start: () => `top ${Math.ceil(parseFloat(getComputedStyle($('.site-header')).top) + $('.site-header').offsetHeight + 14)}px`,
+          end: () => `+=${track.scrollWidth - viewport.clientWidth}`,
+          pin: true, scrub: .25, invalidateOnRefresh: true,
           onUpdate: self => update(self.progress),
         } });
         return () => { tween = null; section.classList.remove('is-pinned'); track.style.transform = ''; };
@@ -388,6 +394,32 @@
     });
   }
 
+  function setupLogoCard() {
+    const card = $('#skull-card'), scene = $('#hero-emblem');
+    if (!card || !scene || !gsap) return;
+    const media = gsap.matchMedia();
+    media.add('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
+      const rotateX = gsap.quickTo(card, 'rotationX', {duration:.55,ease:'power3.out'});
+      const rotateY = gsap.quickTo(card, 'rotationY', {duration:.55,ease:'power3.out'});
+      const shiftX = gsap.quickTo(card, 'x', {duration:.65,ease:'power3.out'});
+      const shiftY = gsap.quickTo(card, 'y', {duration:.65,ease:'power3.out'});
+      const move = event => {
+        const bounds = scene.getBoundingClientRect();
+        const x = Math.max(-1,Math.min(1,(event.clientX-bounds.left)/bounds.width*2-1));
+        const y = Math.max(-1,Math.min(1,(event.clientY-bounds.top)/bounds.height*2-1));
+        rotateX(-y*12);rotateY(x*17);shiftX(x*10);shiftY(y*8);
+      };
+      const reset = () => {rotateX(0);rotateY(0);shiftX(0);shiftY(0);};
+      scene.addEventListener('pointermove',move);
+      scene.addEventListener('pointerleave',reset);
+      return () => {scene.removeEventListener('pointermove',move);scene.removeEventListener('pointerleave',reset);gsap.set(card,{clearProps:'transform'});};
+    });
+    card.addEventListener('click', () => {
+      if (reduceMotion()) return;
+      gsap.fromTo(card,{rotationX:12,rotationY:-18,scale:.94},{rotationX:0,rotationY:0,scale:1,duration:1,ease:'elastic.out(1,.55)',overwrite:true});
+    });
+  }
+
   function setupGame() {
     const canvas = $('#snake'); if (!canvas) return;
     const ctx = canvas.getContext('2d'), cells = 13, unit = 20;
@@ -442,7 +474,7 @@
     reset();
   }
 
-  setupGallery(); setupProcess(); setupProcessPhotos(); setupGame(); setupLanguage(); setupSmoothScrolling();
+  setupGallery(); setupProcess(); setupProcessPhotos(); setupGame(); setupLanguage(); setupSmoothScrolling(); setupLogoCard();
   let seen = false;
   try { seen = sessionStorage.getItem('void-intro-seen-v2') === '1' && sessionStorage.getItem('void-intro-reopen') !== '1'; sessionStorage.removeItem('void-intro-reopen'); } catch {}
   if (seen) beginPage(); else showIntro();

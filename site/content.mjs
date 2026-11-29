@@ -30,6 +30,8 @@ export const tools = [
   ['Affinity', 'Graphic and creative design'],
   ['Notion', 'Research and organization'],
   ['AI workflows', 'Exploration and creative production'],
+  ['TouchDesigner', 'Interactive visuals and real-time experiences'],
+  ['Framer', 'Interactive websites and prototyping'],
 ];
 
 export const interests = [
