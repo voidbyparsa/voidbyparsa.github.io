@@ -455,6 +455,7 @@
     }
     function startWorld() {if(!frame){last=0;frame=requestAnimationFrame(draw);}}
     function stopWorld() {cancelAnimationFrame(frame);frame=0;last=0;}
+    const arcade=new window.VoidShooter(world,{onLaunch:stopWorld,onIdle:startWorld});
     function enterWorld() {
       if(world.open)return;
       const origin=card.getBoundingClientRect();
@@ -476,6 +477,7 @@
     closeWorld=()=>{
       if(!world.open||world.dataset.closing)return;
       world.dataset.closing='true';
+      arcade.stop();
       const finish=()=>{stopWorld();world.close();delete world.dataset.closing;gsap.set([world,hero],{clearProps:'opacity,visibility,transform'});card.focus({preventScroll:true});};
       if(reduceMotion())return finish();
       gsap.killTweensOf([world,hero]);
@@ -483,10 +485,12 @@
       gsap.to(world,{opacity:0,duration:.45,delay:.15,onComplete:finish});
     };
     stage.addEventListener('pointerdown',event=>{
+      if(world.dataset.arcade)return;
       if(!event.isPrimary)return;
       pointer={id:event.pointerId,x:event.clientX,y:event.clientY,moved:false};
     });
     stage.addEventListener('pointermove',event=>{
+      if(world.dataset.arcade)return;
       if(reduceMotion())return;
       if(event.pointerType!=='mouse'&&pointer?.id!==event.pointerId)return;
       const bounds=stage.getBoundingClientRect();
@@ -499,19 +503,13 @@
     stage.addEventListener('pointerup',release);stage.addEventListener('pointercancel',release);
     stage.addEventListener('pointerleave',()=>{if(!pointer)targetX=targetY=0;});
     $('#world-pulse').addEventListener('click',()=>{
-      if(reduceMotion()||performance.now()<blockPulseUntil)return;
-      const bounds=hero.getBoundingClientRect(),box=world.getBoundingClientRect(),x=bounds.left+bounds.width/2-box.left,y=bounds.top+bounds.height/2-box.top;
-      energy=1;
-      waves=Array.from({length:3},(_,i)=>({x,y,radius:30+i*28,life:1.3-i*.15,red:i===0,spin:i*.8}));
-      const count=width<700?36:60;
-      sparks=Array.from({length:count},(_,i)=>{const a=i/count*Math.PI*2,speed=70+Math.random()*160;return {x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:.7+Math.random()*.55,size:1+Math.random()*1.6,red:i%3===0};});
-      gsap.fromTo(hero,{scale:.87,rotationZ:-5},{scale:1,rotationZ:0,duration:1.1,ease:'elastic.out(1,.45)',overwrite:true});
-      gsap.fromTo('.world-ring',{opacity:.9},{opacity:.25,duration:1.2,overwrite:true});
+      if(performance.now()<blockPulseUntil)return;
+      arcade.start();
     });
     new ResizeObserver(()=>{if(world.open){resize();if(reduceMotion())startWorld();}}).observe(world);
-    document.addEventListener('visibilitychange',()=>{if(document.hidden)stopWorld();else if(world.open)startWorld();});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)stopWorld();else if(world.open&&!world.dataset.arcade)startWorld();});
     world.addEventListener('close',stopWorld);
-    motionPreference.addEventListener('change',()=>{if(world.open)startWorld();});
+    motionPreference.addEventListener('change',()=>{if(world.open&&!world.dataset.arcade)startWorld();});
   }
 
   function setupGame() {
