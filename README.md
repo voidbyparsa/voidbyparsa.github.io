@@ -67,6 +67,6 @@ The element-destruction stage runs first: connected roots trace glyph contours, 
 
 The secret shooter is a 200-level campaign through 50 bosses and 10 sectors. Regular levels have five small waves; three regular levels precede each boss encounter. The opening is forgiving, with five lives, slow shots and a mobile/keyboard dash.
 
-Seventeen upgrades have Common (bone), Rare (blood-red) and Epic (violet) rarity tiers. Repeat purchase levels still use Roman numerals. Prices are lower, level bonuses fund purchases, and purchases cannot create a negative score. Level checkpoints support continuing on the same browser. Bosses develop phase changes, and boss 50 ends the campaign.
+Sixteen upgrades have Common (bone), Rare (blood-red) and Epic (violet) rarity tiers. Repeat purchase levels still use Roman numerals. Prices are lower, level bonuses fund purchases, and purchases cannot create a negative score. Optional checkpoints after every 12 completed levels support continuing on the same browser. Bosses develop phase changes, and boss 50 ends the campaign.
 
 See [the full campaign plan](docs/ARCADE-CAMPAIGN.md) for all fifty encounters and [current balance](docs/ARCADE-BALANCE.md). Run node scripts/plan-campaign.mjs after changing the campaign profiles to regenerate the plan.

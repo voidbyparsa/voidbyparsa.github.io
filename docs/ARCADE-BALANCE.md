@@ -8,9 +8,11 @@ See [the full fifty-boss campaign plan](ARCADE-CAMPAIGN.md) for all encounter va
 - Boss one has 2,700 HP; boss two has 3,342 HP. Health is exactly three times the previous rounded curve: 3 × round(900 × (1 + 0.22n + 0.018n²)), where n is bosses already defeated. Attack speed and projectile speed are capped. Bosses 6–15 have two forms and later bosses have three, with a preparation window at transitions.
 - Dash grants a short burst of movement and half a second of protection, with a five-second cooldown. It works through Shift or the mobile Dash button.
 - Upgrade prices use 40% of the former base and grow by 20% per purchased rank. No purchase can exceed available score. Four inter-wave bonuses of 100 plus a level bonus and optional flawless bonus fund the next shop. Bosses provide larger rewards. Buying is optional.
-- Seventeen upgrade types are grouped into three color-coded rarity tiers; rarity is separate from the upgrade's Roman-numeral purchase level. Later sectors increase Rare/Epic appearance rates.
-- Progress saves at level entry. Death can resume that checkpoint; the final boss triggers victory instead of an endless continuation.
+- Sixteen upgrade types are grouped into three color-coded rarity tiers; rarity is separate from the upgrade's Roman-numeral purchase level. Later sectors increase Rare/Epic appearance rates.
+- Optional checkpoints save after every 12 completed levels (resume at 13, 25, 37 …). A Continue button can resume that checkpoint; the final boss triggers victory instead of an endless continuation.
 
 Automated tests cover all 800 combat waves/encounters, all fifty boss profiles, phases, score affordability, checkpoints, dash and the final state. A phone browser playthrough verified the first five waves, shop purchase, and checkpoint resume. Full late-game subjective balance still requires human playtesting.
 
 Minion fire rate is now exactly 2× its prior curve (including escorts), minion health is 2×, and all boss HP values are exactly 3× their previous rounded values. Mobile Dash sits at bottom center between the steering arrows.
+
+Enemy HP also scales from peak score at spawn, capped at 2.5×; existing enemies never regenerate. Homing player shots have been replaced with floating orbs that orbit the player and shoot. Defeating a boss in under three seconds adds a permanent Curse of VOID stack, multiplying all player damage by 0.1 each time. A fullscreen message pauses the game until accepted. Curse stacks persist in milestone checkpoints.

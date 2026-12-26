@@ -2,7 +2,7 @@
 
 Implemented campaign: 200 levels in 10 sectors, ending at boss 50. Every three regular levels are followed by a boss encounter. Regular levels contain five small entry waves; the shop opens after wave five. Boss levels have one boss encounter. Bosses 1–5 are solo; later bosses have a small finite escort. Escaped enemies never recycle.
 
-The opening is intentionally forgiving: five lives, two enemies per wave, two-hit early scouts, slower hostile fire, a five-second dash cooldown and protection after damage. A level checkpoint can be resumed on the same browser. Purchases never create debt; wave, level, flawless and boss rewards fund progression.
+The opening is intentionally forgiving: five lives, two enemies per wave, two-hit early scouts, slower hostile fire, a five-second dash cooldown and protection after damage. An optional checkpoint after every 12 completed levels can be resumed on the same browser. Purchases never create debt; wave, level, flawless and boss rewards fund progression.
 
 ## Ten-sector progression
 
@@ -10,9 +10,11 @@ Each sector contains five named boss variants. Five recurring attack families bu
 
 Every fifth boss unlocks another rank cap for permanent weapons and movement, within performance limits. The shop includes a readable build inventory. Every defeated boss permanently adds 1.5 damage to the base weapon, so progression continues after a build reaches its upgrade caps. Kill chains add up to 20% score; a flawless level adds 150. The fiftieth boss triggers victory and a final score message instead of another endless level.
 
+Enemy HP is scaled at spawn using the run’s highest score: multiplier = min(2.5, 1 + 0.15 × ln(1 + peakScore / 10000)). Spending points cannot lower difficulty, and existing enemies never heal when score rises. Table HP values below are base values before this multiplier.
+
 ## All fifty encounters
 
-| Boss | Level | Sector | Encounter | HP | Forms | Escorts | Attack family |
+| Boss | Level | Sector | Encounter | Base HP | Forms | Escorts | Attack family |
 |---:|---:|---|---|---:|---:|---:|---|
 | 1 | 4 | The Threshold | Riftkeeper of The Threshold | 2700 | 1 | 0 | Lane rupture |
 | 2 | 8 | The Threshold | Choir of The Threshold | 3342 | 1 | 0 | Rotating spiral and shield |
@@ -72,16 +74,20 @@ Rarity is separate from purchased level (Piercing I → II → III). Tier I Comm
 | Rarity | Upgrades |
 |---|---|
 | I · Common | Rapid fire, damage, steering, repair, hull capacity, shield |
-| II · Rare | Piercing, homing, explosions, ricochet, critical hits, stasis, bounty |
-| III · Epic | Split weapons, orbiting turrets, life siphon, temporary overdrive |
+| II · Rare | Piercing, explosions, ricochet, critical hits, stasis, bounty |
+| III · Epic | Split weapons, orbiting orbs, life siphon, temporary overdrive |
 
 Every weapon type has its own live visual effect. Shop prices start at 40% of the former bases and grow by 20% of base per purchased rank. Free continuation is always available. Unaffordable purchases are disabled and rejected by the simulation.
+
+## Curse of VOID
+
+Defeating a boss in strictly under three seconds triggers a fullscreen announcement and pauses the game until Accept the curse is chosen. Every trigger adds a permanent multiplicative damage stack: 10%, 1%, 0.1% and so on. The announcement contains only the requested curse message; there is no HUD badge or damage disclosure. Every pair of consecutive no-damage level clears silently multiplies enemy HP and damage by 1.3, and those hidden stacks persist in checkpoints. The curse affects every player weapon, persists in checkpoints, and clears only with a fresh run. Regular minion waves never trigger it.
 
 ## Controls and run lifecycle
 
 - Desktop: A/D or arrows to steer; Shift to dash; P or Space to pause.
 - Phone: drag or use the arrow buttons; tap Dash to dodge. Auto-fire stays on.
-- Checkpoints save at level entry and after a shop choice. Resume restores that level, build, score and health without duplicating the boss-entry heal. Death allows continuation from the checkpoint or a fresh run.
+- Checkpoints save after every 12 completed levels, following the shop choice: resume at levels 13, 25, 37 … 193. Continue is optional; a fresh run remains available. The furthest checkpoint is preserved, including its build, score, health and paid effects.
 - The final result includes bosses defeated and a user-initiated “the void is nigh” message with the best score. No message is sent automatically.
 - Reduced-motion preferences, pause on tab hiding and local storage failure fallbacks are preserved.
 
