@@ -65,7 +65,8 @@ The secret launches an original Galaxia-inspired arcade shooter. Tap the reveale
 
 The element-destruction stage runs first: connected roots trace glyph contours, buttons constrict, and complete rendered text splits along a jagged fracture before consumption. Persian words remain joined because their complete render is clipped rather than splitting Unicode letters. Only after these attacks finish does the full-screen weave begin. Existing strands keep a fixed width; coverage comes from additional overlapping strands. Cancellation restores source elements and removes temporary fragments.
 
-The secret shooter uses repeating three-assault / one-boss cycles. Enemies queue, stage briefly and dive. Each cleared stage offers two random grafts with prices deducted from the final score (including below zero), or free continuation. Three boss powers rotate: lane rupture, shielded spirals and telegraphed charges.
-Boss health starts at 3,500 (50× the former first boss), then grows along a quadratic difficulty curve. Minion durability, entry cadence, dive speed, shot rate and projectile speed all escalate.
+The secret shooter is a 200-level campaign through 50 bosses and 10 sectors. Regular levels have five small waves; three regular levels precede each boss encounter. The opening is forgiving, with five lives, slow shots and a mobile/keyboard dash.
 
-Seventeen graft types now include ranked piercing, homing, explosions, ricochet, critical hits, stasis, orbiting turrets and life siphoning. Repeat purchases display Roman ranks and strengthen the corresponding effect; weapon effects are drawn procedurally. Mechanical inspiration: https://brotato.wiki.spellsandguns.com/Piercing and https://brotato.wiki.spellsandguns.com/Bounce .
+Seventeen upgrades have Common (bone), Rare (blood-red) and Epic (violet) rarity tiers. Repeat purchase levels still use Roman numerals. Prices are lower, level bonuses fund purchases, and purchases cannot create a negative score. Level checkpoints support continuing on the same browser. Bosses develop phase changes, and boss 50 ends the campaign.
+
+See [the full campaign plan](docs/ARCADE-CAMPAIGN.md) for all fifty encounters and [current balance](docs/ARCADE-BALANCE.md). Run node scripts/plan-campaign.mjs after changing the campaign profiles to regenerate the plan.

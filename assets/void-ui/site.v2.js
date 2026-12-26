@@ -1,21 +1,29 @@
 (()=>{
 // Original VOID arcade simulation: queued assaults, four-stage cycles and scored upgrades.
 class VoidRun {
+  static campaign(){
+    const sectors=[['The Threshold','آستانه'],['Blood Orchard','باغ خون'],['Hollow Cathedral','کلیسای تهی'],['Bone Archive','بایگانی استخوان'],['Black Current','جریان سیاه'],['Ashen Crown','تاج خاکستر'],['Dream Rot','پوسیدگی رویا'],['Crimson Engine','ماشین خونین'],['Last Eclipse','آخرین کسوف'],['Heart of VOID','قلب خلأ']];
+    const forms=[['Riftkeeper','نگهبان شکاف','Lane rupture'],['Choir','هم‌سرایان','Rotating spiral and shield'],['Reaper','دروگر','Telegraphed charge'],['Sporeheart','قلب هاگ','Dormant spores that wake and seek'],['Mirror Warden','نگهبان آینه','Alternating twin volleys']];
+    return Array.from({length:50},(_,i)=>{const n=i+1,sector=Math.floor(i/5),form=i%5;return {number:n,level:n*4,sector:sector+1,sectorName:sectors[sector][0],sectorFa:sectors[sector][1],name:n===50?'The Last Heart':forms[form][0]+' of '+sectors[sector][0],fa:n===50?'آخرین قلب':forms[form][1]+' · '+sectors[sector][1],ability:form,power:forms[form][2],hp:Math.round(900*(1+.22*i+.018*i*i)),phases:n<6?1:n<16?2:3,escorts:n<=5?0:Math.min(6,2+Math.floor((n-6)/2)),shotSpeed:Math.min(225,135+n*4),attackScale:Math.min(1.6,1+i*.025),reward:2500+n*500};});
+  }
+  static rarity(id){return ['drone','leech','spread','surge'].includes(id)?3:['piercing','homing','blast','ricochet','critical','frost','bounty'].includes(id)?2:1;}
   constructor({height=850,top=120,bottom=760,random=Math.random}={}){
-    Object.assign(this,{height,top,bottom,random});this.player={x:240,target:240,y:bottom,hp:3,maxHp:3,shield:2};
+    Object.assign(this,{height,top,bottom,random});this.player={x:240,target:240,y:bottom,hp:5,maxHp:5,shield:3.5};
     this.score=0;this.wave=0;this.time=0;this.kills=0;this.boost=0;this.over=false;this.shop=false;this.events=[];this.effects=[];
+    this.bossesCleared=0;this.completed=false;this.combo=0;this.comboClock=0;this.levelHits=0;this.dashCooldown=0;this.dashTime=0;this.lastDirection=1;
     this.upgrades={rapid:0,power:0,speed:0,spread:0,bounty:0,piercing:0,homing:0,blast:0,ricochet:0,critical:0,frost:0,drone:0,leech:0};this.nextWave();
   }
   nextWave(){
-    this.shop=false;this.currentOffers=null;this.wave++;this.waveTime=0;this.intermission=1.2;this.fire=.15;this.bullets=[];this.hostile=[];this.beams=[];this.enemies=[];this.player.shield=Math.max(2,this.player.shield);
+    this.shop=false;this.currentOffers=null;this.wave++;this.levelHits=0;this.battleWave=1;this.wavesPerLevel=5;this.waveTime=0;this.intermission=1.2;this.fire=.15;this.bullets=[];this.hostile=[];this.beams=[];this.enemies=[];this.player.shield=Math.max(2,this.player.shield);
     this.cycle=Math.floor((this.wave-1)/4)+1;this.bossStage=this.wave%4===0;
-    if(this.bossStage){const maxHp=Math.round(3500*(1+.55*(this.cycle-1)+.12*Math.pow(this.cycle-1,2)));this.enemies.push({x:240,y:this.top+60,homeX:240,homeY:this.top+60,hp:maxHp,maxHp,boss:true,kind:3,visible:true,phase:0,attackTimer:2,ability:(this.cycle-1)%3,shielded:false});}
-    if(!this.bossStage||this.cycle>5){const count=this.bossStage?Math.min(8,2+2*Math.floor((this.cycle-6)/2)):Math.min(40,4+2*(this.wave-Math.floor(this.wave/4)-1));for(let i=0;i<count;i++)this.enemies.push({x:-60,y:this.top-60,homeX:65+(i%6)*70,homeY:this.top+45+(i%3)*26,hp:20+(this.wave-1)*4,maxHp:20+(this.wave-1)*4,kind:(i+this.wave)%3,entry:(this.bossStage?4:1.2)+i*Math.max(.2,.42-this.cycle*.025),side:i%2?1:-1,visible:false,dive:false,t:0});}this.levelTotal=this.enemies.length;
+    this.bossProfile=this.bossStage?VoidRun.campaign()[this.cycle-1]:null;if(this.bossStage){this.player.hp=Math.min(this.player.maxHp,this.player.hp+1);this.player.shield=Math.max(4,this.player.shield);const maxHp=this.bossProfile.hp;this.enemies.push({x:240,y:this.top+60,homeX:240,homeY:this.top+60,hp:maxHp,maxHp,boss:true,kind:3,visible:true,phase:0,attackTimer:2,ability:this.bossProfile.ability,form:1,profile:this.bossProfile,shielded:false});}
+    if(!this.bossStage)this.spawnAssaultWave();else if(this.cycle>5)this.spawnMinions(this.bossProfile.escorts,4);this.levelTotal=this.enemies.length;
     this.events.push({type:'wave',value:this.wave,boss:this.bossStage});
   }
-  offers(){
-    if(this.currentOffers)return this.currentOffers;
-    const pool=[
+  spawnMinions(count,delay=1.5){const formation=(Math.floor((this.cycle-1)/5)+this.battleWave-1)%5;for(let i=0;i<count;i++)this.enemies.push({x:-60,y:this.top-60,homeX:formation===0?240+(i-(count-1)/2)*55:formation===1?(i%2?375:105):formation===3?240+Math.sin((i+1)/(count+1)*Math.PI*2)*145:formation===4?240+(i%3-1)*90:70+(i%6)*68,homeY:this.top+45+(formation===3?Math.cos((i+1)/(count+1)*Math.PI*2)*25:(i%3)*20),hp:12+Math.floor((this.wave-1)/2)*3,maxHp:12+Math.floor((this.wave-1)/2)*3,kind:(i+this.wave)%3,entry:delay+i*Math.max(.5,.85-(this.cycle-1)*.008),side:i%2?1:-1,visible:false,dive:false,t:0});}
+  spawnAssaultWave(){this.enemies=[];this.hostile=[];this.bullets=[];this.beams=[];this.waveTime=0;this.intermission=1.5;this.spawnMinions(Math.min(8,2+Math.floor((this.wave-1)/2)));this.levelTotal=this.enemies.length;this.events.push({type:'assault',value:this.battleWave,level:this.wave});}
+  upgradeCap(id,base){const maximum={rapid:10,power:10,speed:6,spread:3,piercing:8,homing:8,blast:8,ricochet:8,critical:8,frost:8,drone:5,leech:6};return Math.min(maximum[id]||base,base+Math.floor(this.bossesCleared/5));}
+  catalog(){return [
       {id:'surge',name:'Blood surge',fa:'خروش خون',description:'Begin the next stage in overdrive; +2 seconds per rank.',detail:'مرحلهٔ بعد با قدرت مضاعف؛ هر رتبه ۲ ثانیه بیشتر.',base:450},
       {id:'piercing',name:'Piercing',fa:'نفوذ',description:'Pass through one more enemy per rank. Long crimson lances.',detail:'هر رتبه: عبور از یک دشمن بیشتر؛ نیزه‌های سرخ.',base:700,max:5},
       {id:'homing',name:'Bloodhound',fa:'ردیاب خون',description:'Shots curve toward targets; stronger tracking per rank.',detail:'شلیک‌ها به سوی هدف می‌چرخند؛ هر رتبه قوی‌تر.',base:850,max:4},
@@ -26,19 +34,23 @@ class VoidRun {
       {id:'drone',name:'Familiar',fa:'همزاد',description:'Add an orbiting skull turret with independent fire.',detail:'یک برجک جمجمهٔ چرخان با شلیک مستقل اضافه می‌کند.',base:1200,max:3},
       {id:'leech',name:'Blood siphon',fa:'مکندهٔ خون',description:'Heal after kills: 18 / rank kills per life.',detail:'با شکار جان بگیر: هر ۱۸ تقسیم بر رتبه شکار.',base:1000,max:4},
       {id:'rapid',name:'Sanguine accelerator',fa:'شتاب‌دهندهٔ خونین',description:'Fire 20% faster per graft.',detail:'هر ارتقا: ۲۰٪ شلیک سریع‌تر.',base:350,max:5},
-      {id:'power',name:'Bonebreaker rounds',fa:'گلوله‌های استخوان‌شکن',description:'+6 damage per shot (base damage: 12).',detail:'۶ واحد قدرت بیشتر برای هر شلیک (قدرت پایه: ۱۲).',base:550,max:5},
+      {id:'power',name:'Bonebreaker rounds',fa:'گلوله‌های استخوان‌شکن',description:'+8 damage per shot (base damage: 16).',detail:'۸ واحد قدرت بیشتر برای هر شلیک (قدرت پایه: ۱۶).',base:550,max:5},
       {id:'spread',name:'Splitfang array',fa:'آرایهٔ دوشاخه',description:'Add two angled weapons.',detail:'دو سلاح زاویه‌دار اضافه می‌کند.',base:800,max:2},
       {id:'speed',name:'Reaper thrusters',fa:'پیشرانهٔ دروگر',description:'Faster steering and response.',detail:'هدایت و واکنش سریع‌تر.',base:250,max:3},
       {id:'repair',name:'Living hull repair',fa:'ترمیم بدنهٔ زنده',description:'Restore lives equal to rank, up to maximum hull.',detail:'به اندازهٔ رتبه جان می‌گیری؛ تا ظرفیت بدنه.',base:300},
       {id:'hull',name:'Carapace graft',fa:'پیوند زره',description:'+1 maximum life and repair.',detail:'یک جان به ظرفیت و جان فعلی اضافه می‌کند.',base:650},
       {id:'shield',name:'Blood ward',fa:'سپر خون',description:'10 seconds of protection; +2 seconds per rank.',detail:'۱۰ ثانیه محافظت؛ هر رتبه ۲ ثانیه بیشتر.',base:400,max:5},
       {id:'bounty',name:'Predator contract',fa:'قرارداد شکارچی',description:'Earn 10% more per kill.',detail:'۱۰٪ امتیاز بیشتر برای هر شکار.',base:600}
-    ].filter(o=>(!o.max||(this.upgrades[o.id]||0)<o.max)&&(o.id!=='repair'||this.player.hp<this.player.maxHp)&&(o.id!=='hull'||this.player.maxHp<6));
-    const chosen=[];for(let i=0;i<2;i++){const o=pool.splice(Math.min(pool.length-1,Math.floor(this.random()*pool.length)),1)[0];chosen.push({...o,rank:(this.upgrades[o.id]||0)+1,price:Math.round(o.base*(1+(this.upgrades[o.id]||0)*.35)/25)*25});}return this.currentOffers=chosen;
+    ];}
+  offers(){
+    if(this.currentOffers)return this.currentOffers;
+    const pool=this.catalog().filter(o=>(!o.max||(this.upgrades[o.id]||0)<this.upgradeCap(o.id,o.max))&&(o.id!=='repair'||this.player.hp<this.player.maxHp)&&(o.id!=='hull'||this.player.maxHp<8));
+    const priced=pool.map(o=>({...o,rank:(this.upgrades[o.id]||0)+1,tier:VoidRun.rarity(o.id),price:Math.max(75,Math.round(o.base*.4*(1+(this.upgrades[o.id]||0)*.2)/25)*25)}));
+    const chosen=[];for(let i=0;i<2;i++){let candidates=priced.filter(o=>!chosen.some(c=>c.id===o.id));if(i===1&&!chosen.some(o=>o.price<=this.score)){const affordable=candidates.filter(o=>o.price<=this.score);if(affordable.length)candidates=affordable;}const weights=candidates.map(o=>{const tierWeight=this.cycle<6?[.6,.33,.07]:this.cycle<21?[.45,.4,.15]:[.35,.43,.22];return tierWeight[o.tier-1]/Math.max(1,candidates.filter(c=>c.tier===o.tier).length);});let pick=this.random()*weights.reduce((a,b)=>a+b,0),index=0;for(;index<weights.length-1;index++){pick-=weights[index];if(pick<=0)break;}chosen.push(candidates[index]);}return this.currentOffers=chosen;
   }
   buy(offer){
     if(!this.shop)return false;
-    if(offer){const selected=this.offers().find(o=>o.id===offer.id&&o.price===offer.price);if(!selected)return false;this.score-=selected.price;
+    if(offer){const selected=this.offers().find(o=>o.id===offer.id&&o.price===offer.price);if(!selected||selected.price>this.score)return false;this.score-=selected.price;
       if(['repair','hull','shield'].includes(selected.id))this.upgrades[selected.id]=(this.upgrades[selected.id]||0)+1;
       if(selected.id==='repair')this.player.hp=Math.min(this.player.maxHp,this.player.hp+(this.upgrades.repair||1));
       else if(selected.id==='hull'){this.player.maxHp++;this.player.hp++;}
@@ -48,28 +60,34 @@ class VoidRun {
     }
     this.nextWave();return true;
   }
+  dash(direction=this.lastDirection){if(this.over||this.shop||this.dashCooldown>0)return false;this.dashCooldown=5;this.dashTime=.2;this.dashDirection=direction||1;this.player.shield=Math.max(.5,this.player.shield);this.burst(this.player.x,this.player.y,'#e78a9c',12);return true;}
+  checkpoint(){return {version:3,level:this.wave,score:this.score,player:{hp:this.player.hp,maxHp:this.player.maxHp},active:{boost:this.boost,shield:this.player.shield},upgrades:{...this.upgrades},bossesCleared:this.bossesCleared};}
+  restore(data){if(data?.version!==3||!Number.isInteger(data.level)||data.level<1||data.level>200||!Number.isSafeInteger(data.score)||data.score<0||data.score>1e9||!Number.isInteger(data.player?.maxHp)||data.player.maxHp<5||data.player.maxHp>8||!Number.isInteger(data.player.hp)||data.player.hp<1||data.player.hp>data.player.maxHp)return false;
+    const boost=data.active?.boost??0,shield=data.active?.shield??3.5;if(!Number.isFinite(boost)||boost<0||boost>410||!Number.isFinite(shield)||shield<0||shield>30)return false;
+    const upgrades={...this.upgrades};for(const id of Object.keys({...upgrades,surge:0,repair:0,hull:0,shield:0})){const value=data.upgrades?.[id]||0;const caps={rapid:10,power:10,speed:6,spread:3,piercing:8,homing:8,blast:8,ricochet:8,critical:8,frost:8,drone:5,leech:6,hull:3,shield:5};if(!Number.isInteger(value)||value<0||value>(caps[id]||200))return false;upgrades[id]=value;}this.upgrades=upgrades;this.score=data.score;this.player.hp=data.player.hp;this.player.maxHp=data.player.maxHp;this.bossesCleared=Math.floor((data.level-1)/4);this.wave=data.level-1;this.nextWave();this.player.hp=data.player.hp;this.boost=boost;this.player.shield=shield;return true;}
   burst(x,y,color='#b52d42',count=15){for(let i=0;i<count;i++){const a=this.random()*Math.PI*2,v=35+this.random()*150;this.effects.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.45+this.random()*.4,color});}}
   strike(e,damage){if(e.hp<=0||e.shielded)return;e.hp-=damage;e.flash=.1;if(e.hp>0)return;
-    this.score+=Math.round((e.boss?1500+this.cycle*250:e.dive?150:100)*(1+this.upgrades.bounty*.1));this.kills++;this.burst(e.x,e.y,e.boss?'#cf394d':'#921d34',e.boss?40:14);if(this.upgrades.bounty)this.burst(e.x,e.y,'#e7aa7b',6);this.events.push({type:'kill',score:this.score});if(this.upgrades.leech&&this.kills%Math.max(3,Math.floor(18/this.upgrades.leech))===0){this.player.hp=Math.min(this.player.maxHp,this.player.hp+1);this.burst(this.player.x,this.player.y,'#ffb3c4',22);}}
-  hit(){if(this.player.shield>0||this.over)return;this.player.hp--;this.player.shield=2.2;this.hostile=[];this.burst(this.player.x,this.player.y,'#bb3145',25);this.events.push({type:'hit',value:this.player.hp});if(this.player.hp<=0){this.over=true;this.events.push({type:'over',score:this.score});}}
+    this.combo=this.comboClock>0?Math.min(5,this.combo+1):1;this.comboClock=3;this.score+=Math.round((e.boss?this.bossProfile.reward:e.dive?200:150)*(1+this.upgrades.bounty*.1)*(1+(this.combo-1)*.05));this.kills++;this.burst(e.x,e.y,e.boss?'#cf394d':'#921d34',e.boss?40:14);if(this.upgrades.bounty)this.burst(e.x,e.y,'#e7aa7b',6);this.events.push({type:'kill',score:this.score});if(this.upgrades.leech&&this.kills%Math.max(3,Math.floor(18/this.upgrades.leech))===0){this.player.hp=Math.min(this.player.maxHp,this.player.hp+1);this.burst(this.player.x,this.player.y,'#ffb3c4',22);}}
+  hit(){if(this.player.shield>0||this.over)return;this.player.hp--;this.levelHits++;this.player.shield=2.2;this.hostile=[];this.burst(this.player.x,this.player.y,'#bb3145',25);this.events.push({type:'hit',value:this.player.hp});if(this.player.hp<=0){this.over=true;this.events.push({type:'over',score:this.score});}}
   bossAttack(e,dt){
-    e.phase+=dt;e.attackTimer-=dt;e.shielded=e.ability===1&&e.phase%7<2;
+    e.phase+=dt;e.attackTimer-=dt;const fraction=e.hp/e.maxHp,nextForm=e.profile.phases>=3&&fraction<.25?3:e.profile.phases>=2&&fraction<.6?2:1;if(nextForm>e.form){e.form=nextForm;e.attackTimer=Math.max(e.attackTimer,1.5);this.events.push({type:'phase',value:e.form});}
+    e.shielded=e.ability===1&&e.phase%9<.8;
     if(e.ability===2){const t=e.phase%8;if(t<.9){e.warningX=this.player.x;}if(t>=.9&&t<2.8){e.x+=(e.warningX-e.x)*(1-Math.exp(-dt*5));e.y=this.top+60+Math.sin((t-.9)/1.9*Math.PI)*(this.bottom-this.top-110);}else{e.x=240+Math.sin(e.phase*.65)*145;e.y=this.top+60;}e.warning=t<.9;}
     else{e.x=240+Math.sin(e.phase*.65)*145;e.y=this.top+60+Math.sin(e.phase)*12;}
-    if(e.attackTimer<=0){e.attackTimer=(e.ability===1?.5:1.15)/Math.min(2,1+(this.cycle-1)*.12);
-      const speed=Math.min(330,220+this.cycle*14),count=e.ability===1?8+Math.min(8,this.cycle):10+Math.min(10,this.cycle),aim=Math.atan2(this.player.y-e.y,this.player.x-e.x);
-      for(let i=0;i<count;i++){const angle=e.ability===1?e.phase*1.6+i/count*Math.PI*2:aim+(i-(count-1)/2)*.17;this.hostile.push({x:e.x,y:e.y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed});}
-      if(e.ability===0&&Math.floor(e.phase/2)%3===0){this.beams.push({x:this.player.x,age:0,width:20});this.events.push({type:'rift'});}
+    if(e.attackTimer<=0){e.attackTimer=(e.ability===1?1.6:2.1)/e.profile.attackScale/(1+(e.form-1)*.12);
+      const speed=e.profile.shotSpeed,count=e.ability===1?5+Math.min(3,Math.floor(this.cycle/5)):4+Math.min(4,Math.floor(this.cycle/5)),aim=Math.atan2(this.player.y-e.y,this.player.x-e.x);
+      for(let i=0;i<count;i++){const angle=e.ability===1?e.phase*(e.form%2?1:-1)*1.2+i/count*Math.PI*2:aim+(i-(count-1)/2)*.21;const x=e.x+(e.ability===4?(i%2?52:-52):0);this.hostile.push({x,y:e.y,vx:Math.cos(angle)*speed*(e.ability===3?.22:1),vy:Math.sin(angle)*speed*(e.ability===3?.22:1),mine:e.ability===3,age:0});}
+      if(e.ability===0&&Math.floor(e.phase/2)%3===0){this.beams.push({x:this.player.x,age:0,width:20});this.events.push({type:'rift'});if(e.form>1)this.beams.push({x:Math.max(25,Math.min(455,this.player.x+(this.player.x>240?-75:75))),age:-.5,width:16});}
     }
   }
   update(dt,input=0){
-    if(this.over||this.shop)return;dt=Math.max(0,Math.min(dt,.035));this.time+=dt;this.waveTime+=dt;this.intermission=Math.max(0,this.intermission-dt);
-    const p=this.player;if(input)p.target+=input*(310+this.upgrades.speed*40)*dt;p.target=Math.max(24,Math.min(456,p.target));p.x+=(p.target-p.x)*(1-Math.exp(-(18+this.upgrades.speed*3)*dt));p.shield=Math.max(0,p.shield-dt);
+    if(this.over||this.shop)return;dt=Math.max(0,Math.min(dt,.035));this.time+=dt;this.waveTime+=dt;this.comboClock=Math.max(0,this.comboClock-dt);if(!this.comboClock)this.combo=0;this.dashCooldown=Math.max(0,this.dashCooldown-dt);this.dashTime=Math.max(0,this.dashTime-dt);this.intermission=Math.max(0,this.intermission-dt);
+    const p=this.player;if(input)this.lastDirection=input;if(this.dashTime>0)p.target+=this.dashDirection*950*dt;if(input)p.target+=input*(310+this.upgrades.speed*40)*dt;p.target=Math.max(24,Math.min(456,p.target));p.x+=(p.target-p.x)*(1-Math.exp(-(18+this.upgrades.speed*3)*dt));p.shield=Math.max(0,p.shield-dt);
     this.boost=Math.max(0,this.boost-dt);this.fire-=dt;
     if(this.fire<=0){this.fire=(this.boost>0?.13:.24)/(1+this.upgrades.rapid*.2);const guns=1+this.upgrades.spread*2;for(let i=0;i<guns;i++){const offset=i-(guns-1)/2;this.bullets.push({x:p.x+offset*7,y:p.y-24,vy:-650,vx:offset*65});}if(this.boost>0)this.bullets.push({x:p.x-12,y:p.y-22,vx:0,vy:-650},{x:p.x+12,y:p.y-22,vx:0,vy:-650});}
     if(this.upgrades.drone&&this.time>=(this.droneFire||0)){this.droneFire=this.time+.55;for(let i=0;i<this.upgrades.drone;i++)this.bullets.push({x:p.x+Math.cos(this.time*2+i*2.1)*46,y:p.y-20+Math.sin(this.time*2+i*2.1)*12,vx:0,vy:-650,drone:true});}
     for(const b of this.bullets){if(this.upgrades.homing){const target=this.enemies.filter(e=>e.visible&&e.hp>0&&e.y<b.y&&!b.hits?.includes(e)).sort((a,z)=>Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(z.x-b.x,z.y-b.y))[0];if(target)b.vx+=(Math.max(-330,Math.min(330,(target.x-b.x)*5))-b.vx)*Math.min(1,dt*this.upgrades.homing*2);}b.x+=(b.vx||0)*dt;b.y+=b.vy*dt;}
-    for(const b of this.hostile){b.x+=b.vx*dt;b.y+=b.vy*dt;}
+    for(const b of this.hostile){b.age=(b.age||0)+dt;if(b.mine&&b.age>1.8){b.mine=false;const angle=Math.atan2(p.y-b.y,p.x-b.x);b.vx=Math.cos(angle)*145;b.vy=Math.sin(angle)*145;}b.x+=b.vx*dt;b.y+=b.vy*dt;}
     for(const beam of this.beams){beam.age+=dt;if(beam.age>1&&beam.age<1.6&&Math.abs(p.x-beam.x)<beam.width/2+12)this.hit();}this.beams=this.beams.filter(b=>b.age<1.7);
     for(const f of this.effects){f.x+=f.vx*dt;f.y+=f.vy*dt;f.life-=dt;}this.effects=this.effects.filter(f=>f.life>0).slice(-180);
     for(const e of this.enemies){
@@ -78,14 +96,14 @@ class VoidRun {
         if(e.slow>0)e.entry+=dt*.4;const age=this.waveTime-e.entry;e.visible=age>=0;if(!e.visible)continue;
         if(age<.7){const t=age/.7;e.x=(e.side<0?-50:530)+(e.homeX-(e.side<0?-50:530))*(1-Math.pow(1-t,3));e.y=this.top-35+(e.homeY-this.top+35)*t;e.dive=false;}
         else if(age<1.3){e.x=e.homeX+Math.sin(age*3)*6;e.y=e.homeY;e.dive=false;}
-        else{const t=(age-1.3)*(.88+Math.min(this.cycle,12)*.075);if(!e.dive){e.aim=p.x;e.fromX=e.x;}e.dive=true;e.t=t;e.x=e.fromX+(e.aim-e.fromX)*Math.min(1,t)+Math.sin(t*(e.kind===1?9:5.5))*(e.kind===2?95:50);e.y=e.homeY+t*(this.bottom-this.top)*.7;
-          if(this.random()<dt*(Math.min(2.5,1.05+this.cycle*.16))){const a=Math.atan2(p.y-e.y,p.x-e.x);this.hostile.push({x:e.x,y:e.y,vx:Math.cos(a)*(Math.min(300,190+this.cycle*12)),vy:Math.sin(a)*(Math.min(300,190+this.cycle*12))});}
+        else{const t=(age-1.3)*(.6+Math.min(this.cycle,12)*.035);if(!e.dive){e.aim=p.x;e.fromX=e.x;}e.dive=true;e.t=t;e.x=e.fromX+(e.aim-e.fromX)*Math.min(1,t)+Math.sin(t*(e.kind===1?9:5.5))*(e.kind===2?95:50);e.y=e.homeY+t*(this.bottom-this.top)*.7;
+          if(this.random()<dt*(Math.min(1.1,.35+this.cycle*.05))){const a=Math.atan2(p.y-e.y,p.x-e.x);this.hostile.push({x:e.x,y:e.y,vx:Math.cos(a)*(Math.min(210,115+this.cycle*8)),vy:Math.sin(a)*(Math.min(210,115+this.cycle*8))});}
           if(e.y>this.bottom+65){e.hp=0;e.escaped=true;e.visible=false;e.dive=false;this.events.push({type:'escaped'});continue;}
         }
       }
       for(const b of this.bullets){if(!b.dead&&Math.abs(b.x-e.x)<(e.boss?42:19)&&Math.abs(b.y-e.y)<(e.boss?30:16)){
         if(b.hits?.includes(e))continue;b.hits??=[];b.hits.push(e);if(e.shielded){b.dead=true;continue;}
-        const critical=this.random()<this.upgrades.critical*.1,damage=(12+this.upgrades.power*6)*(critical?3:1);this.strike(e,damage);if(critical)this.burst(e.x,e.y,'#fff0ed',12);
+        const critical=this.random()<this.upgrades.critical*.1,damage=(16+this.bossesCleared*1.5+this.upgrades.power*8)*(critical?3:1);this.strike(e,damage);if(critical)this.burst(e.x,e.y,'#fff0ed',12);
         if(this.upgrades.frost){e.slow=.5+this.upgrades.frost*.65;this.burst(e.x,e.y,'#9b789f',4);}
         if(this.upgrades.blast){const radius=30+this.upgrades.blast*15;this.effects.push({x:e.x,y:e.y,vx:0,vy:0,life:.35,color:'#f34361',ring:radius});for(const other of this.enemies)if(other!==e&&other.visible&&Math.hypot(other.x-e.x,other.y-e.y)<radius)this.strike(other,damage*.6);}
         const target=this.enemies.filter(other=>other.visible&&other.hp>0&&!b.hits.includes(other)).sort((a,z)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(z.x-e.x,z.y-e.y))[0];
@@ -97,7 +115,7 @@ class VoidRun {
     }
     for(const b of this.hostile)if(Math.hypot(b.x-p.x,b.y-p.y)<17){b.dead=true;this.hit();}
     this.enemies=this.enemies.filter(e=>e.hp>0);this.bullets=this.bullets.filter(b=>!b.dead&&b.y>this.top-30&&b.y<this.height+30&&b.x>-20&&b.x<500);this.hostile=this.hostile.filter(b=>!b.dead&&b.y<this.height+30&&b.y>this.top-60&&b.x>-30&&b.x<510);
-    if(!this.enemies.length&&!this.over){this.hostile=[];this.bullets=[];this.beams=[];this.shop=true;this.events.push({type:'shop'});}
+    if(!this.enemies.length&&!this.over){if(!this.bossStage&&this.battleWave<this.wavesPerLevel){this.score+=100;this.battleWave++;this.spawnAssaultWave();return;}this.hostile=[];this.bullets=[];this.beams=[];const bonus=(this.bossStage?1200+this.cycle*200:250+this.wave*25)+(this.levelHits===0?150:0);if(this.bossStage)this.bossesCleared=this.cycle;this.score+=bonus;this.clearBonus=bonus;this.player.hp=Math.min(this.player.maxHp,this.player.hp+(this.bossStage?2:1));if(this.bossStage&&this.cycle===50){this.completed=true;this.over=true;this.events.push({type:'victory'});return;}this.shop=true;this.events.push({type:'shop',bonus});}
   }
 }
 
@@ -110,6 +128,11 @@ window.VoidShooter=class VoidShooter {
     this.n=n=>new Intl.NumberFormat(this.fa?'fa-IR':'en-US',{useGrouping:false}).format(n);
     this.$('#arcade-wave').parentElement.querySelector('span').textContent=this.tr('Level','مرحله');this.ship=this.$('#world-pulse img');this.hero=this.$('#world-hero');this.mode='idle';this.frame=0;this.keys=new Set();this.direction=0;
     this.best=0;try{const v=Number(localStorage.getItem('void-arcade-best-v1'));if(Number.isSafeInteger(v)&&v>0&&v<1e9)this.best=v;}catch{}
+    this.comboLabel=document.createElement('small');this.comboLabel.className='arcade-wave-count';this.$('#arcade-score').parentElement.appendChild(this.comboLabel);
+    const guide=document.createElement('details');guide.className='arcade-guide';guide.textContent=this.tr('50 bosses · 10 sectors. Five small waves per regular level. Five lives. Drag or A/D to steer; Shift or Dash to dodge. Progress saves at each level.','۵۰ غول · ۱۰ ناحیه. هر مرحلهٔ عادی پنج موج کوچک دارد. پنج جان داری. با کشیدن یا A/D هدایت کن؛ با شیفت یا دکمهٔ جهش جاخالی بده. پیشرفت در آغاز هر مرحله ذخیره می‌شود.');const guideTitle=document.createElement('summary');guideTitle.textContent=this.tr('Campaign & controls','راهنمای بازی و مسیر');guide.prepend(guideTitle);this.$('.world-copy').appendChild(guide);
+    this.waveCount=document.createElement('small');this.waveCount.className='arcade-wave-count';this.$('#arcade-wave').parentElement.appendChild(this.waveCount);
+    this.dashButton=document.createElement('button');this.dashButton.type='button';this.dashButton.className='glass on-dark arcade-dash';this.dashButton.textContent=this.tr('Dash','جهش');this.dashButton.title=this.tr('Dash · Shift · 5-second cooldown','جهش · شیفت · ۵ ثانیه بازیابی');this.dashButton.addEventListener('click',()=>{if(this.mode==='playing')this.run.dash(this.direction||this.run.lastDirection);});this.$('.world-header').appendChild(this.dashButton);
+    this.resumeButtons=[];for(const holder of [this.$('.world-copy'),this.$('#arcade-result .arcade-panel')]){const button=document.createElement('button');button.type='button';button.className='arcade-retry';button.addEventListener('click',()=>this.start(true));holder.appendChild(button);this.resumeButtons.push(button);}this.updateCheckpointUI();
     this.$('#world-pulse').setAttribute('aria-label',this.tr('Launch the skull ship','پرواز با سفینهٔ جمجمه'));
     this.$('#arcade-launch').addEventListener('click',()=>this.start());
     this.$('#arcade-again').addEventListener('click',()=>this.start());
@@ -125,6 +148,7 @@ window.VoidShooter=class VoidShooter {
     });
     world.addEventListener('keydown',e=>{
       if(!['playing','paused'].includes(this.mode)||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
+      if(['ShiftLeft','ShiftRight'].includes(e.code)&&!e.repeat&&this.mode==='playing'){e.preventDefault();this.run.dash(this.direction||this.run.lastDirection);}
       if(['ArrowLeft','ArrowRight','KeyA','KeyD'].includes(e.code)){e.preventDefault();this.keys.add(e.code);}
       if((e.code==='KeyP'||e.code==='Space')&&!e.repeat&&e.target===this.canvas){e.preventDefault();this.pause(this.mode!=='paused');}
     });
@@ -134,18 +158,20 @@ window.VoidShooter=class VoidShooter {
     new ResizeObserver(()=>{if(this.mode!=='idle'){this.resize();this.render();}}).observe(world);
   }
   save() {if(this.run)this.best=Math.max(this.best,this.run.score);try{localStorage.setItem('void-arcade-best-v1',String(this.best));}catch{}}
+  updateCheckpointUI(){this.checkpoint=null;try{const data=JSON.parse(localStorage.getItem('void-campaign-checkpoint-v3')||'null');if(data&&new VoidRun().restore(data))this.checkpoint=data;}catch{}for(const button of this.resumeButtons){button.hidden=!this.checkpoint;button.textContent=this.tr('Continue level ','ادامهٔ مرحلهٔ ')+this.n(this.checkpoint?.level||1);}}
+  saveCheckpoint(){if(!this.run||this.run.completed)return;try{localStorage.setItem('void-campaign-checkpoint-v3',JSON.stringify(this.run.checkpoint()));}catch{}this.updateCheckpointUI();}
   resize() {
     this.w=this.world.clientWidth;this.h=this.world.clientHeight;this.scale=Math.min(this.w-24,640,this.h*.9)/480;this.offset=(this.w-480*this.scale)/2;
     const dpr=Math.min(devicePixelRatio||1,1.5);this.canvas.width=Math.round(this.w*dpr);this.canvas.height=Math.round(this.h*dpr);this.ctx.setTransform(dpr,0,0,dpr,0,0);
-    this.top=(this.w<641?162:148)/this.scale;this.bottom=(this.h-85)/this.scale;
+    this.top=(this.w<641?195:190)/this.scale;this.bottom=(this.h-85)/this.scale;
     if(this.run){const delta=this.top-this.run.top;this.run.top=this.top;this.run.bottom=this.bottom;this.run.height=this.h/this.scale;this.run.player.y=this.bottom;for(const e of this.run.enemies){e.homeY+=delta;e.y+=delta;}}
   }
-  start() {
+  start(resume=false) {
     if(this.world.dataset.entry)return;
-    if(['launching','playing','paused'].includes(this.mode))return;
+    if(['launching','playing','paused','shop'].includes(this.mode))return;
     this.save();this.mode='launching';this.world.dataset.arcade='launching';this.onLaunch();this.resize();
     window.gsap?.killTweensOf(this.hero);window.gsap?.set(this.hero,{clearProps:'opacity,visibility,transform'});
-    this.run=new VoidRun({height:this.h/this.scale,top:this.top,bottom:this.bottom});this.keys.clear();this.direction=0;this.drag=null;this.last=0;
+    this.run=new VoidRun({height:this.h/this.scale,top:this.top,bottom:this.bottom});if(resume&&this.checkpoint)this.run.restore(this.checkpoint);this.saveCheckpoint();this.keys.clear();this.direction=0;this.drag=null;this.last=0;
     this.playControls(false);
     this.$('#arcade-result').hidden=true;this.$('#arcade-paused').hidden=true;this.$('#arcade-note').textContent=this.tr('Skull ship online.','سفینهٔ جمجمه آماده‌ست.');this.updateHud();
     const begin=()=>{if(this.mode!=='launching')return;this.mode='playing';this.world.dataset.arcade='playing';this.canvas.focus({preventScroll:true});this.last=0;this.tick(performance.now());};
@@ -158,14 +184,14 @@ window.VoidShooter=class VoidShooter {
     gsap.to(this.hero,{x:this.offset+240*this.scale-(from.left+from.width/2-box.left),y:this.bottom*this.scale-(from.top+from.height/2-box.top),scale:52*this.scale/from.width,rotationY:360,rotationZ:0,duration:.85,ease:'power3.inOut',onComplete:begin});
   }
   updateHud() {
-    const r=this.run;
+    const r=this.run;this.comboLabel.textContent=r.combo>1?this.tr('Combo +','زنجیره +')+this.n((r.combo-1)*5)+'%':'';
     this.$('#arcade-score').textContent=this.n(r.score);this.$('#arcade-best').textContent=this.n(Math.max(this.best,r.score));
-    this.$('#arcade-wave').textContent=this.n(r.wave);this.$('#arcade-wave').title=this.tr(`${r.enemies.length} enemies remaining of ${r.levelTotal}`,`${this.n(r.enemies.length)} دشمن باقی‌مانده از ${this.n(r.levelTotal)}`);this.$('#arcade-lives').textContent=this.n(r.player.hp);
+    this.waveCount.textContent=r.bossStage?this.tr('Boss ','غول ')+this.n(r.cycle)+'/50':this.tr('Wave ','موج ')+this.n(r.battleWave)+'/5';this.dashButton.disabled=this.mode!=='playing'||r.dashCooldown>0;this.dashButton.textContent=r.dashCooldown>0?this.n(Math.ceil(r.dashCooldown)):this.tr('Dash','جهش');this.$('#arcade-wave').textContent=this.n(r.wave);this.$('#arcade-wave').title=this.tr(`${r.enemies.length} enemies remaining of ${r.levelTotal}`,`${this.n(r.enemies.length)} دشمن باقی‌مانده از ${this.n(r.levelTotal)}`);this.$('#arcade-lives').textContent=this.n(r.player.hp);
   }
   pause(paused) {
     if(!['playing','paused'].includes(this.mode))return;
     this.keys.clear();this.direction=0;this.drag=null;
-    this.mode=paused?'paused':'playing';this.$('#arcade-paused').hidden=!paused;
+    this.mode=paused?'paused':'playing';this.updateHud();this.$('#arcade-paused').hidden=!paused;
     this.$('#arcade-pause').textContent=this.tr(paused?'Resume':'Pause',paused?'ادامه':'توقف');
     this.$('#arcade-pause').setAttribute('aria-pressed',String(paused));
     if(paused){cancelAnimationFrame(this.frame);this.frame=0;this.$('#arcade-resume').focus({preventScroll:true});}
@@ -177,7 +203,9 @@ window.VoidShooter=class VoidShooter {
     const left=this.keys.has('ArrowLeft')||this.keys.has('KeyA'),right=this.keys.has('ArrowRight')||this.keys.has('KeyD');
     this.run.update(dt,this.direction||(Number(right)-Number(left)));
     for(const event of this.run.events){
-      if(event.type==='wave')this.$('#arcade-note').textContent=event.boss?this.tr('Boss stage · watch the red warnings','مرحلهٔ غول · مراقب هشدارهای قرمز باش'):this.tr(`Assault ${((event.value-1)%4)+1}/3 · incoming swarm`,`یورش ${this.n(((event.value-1)%4)+1)}/۳ · هجوم مهاجم‌ها`);
+      if(event.type==='assault')this.$('#arcade-note').textContent=this.tr(`Level ${event.level} · wave ${event.value}/5`,`مرحلهٔ ${this.n(event.level)} · موج ${this.n(event.value)}/۵`);
+      if(event.type==='wave')this.$('#arcade-note').textContent=event.boss?this.tr('Boss stage · watch the red warnings','مرحلهٔ غول · مراقب هشدارهای قرمز باش'):this.tr(`Level ${event.value} · wave 1/5`,`مرحلهٔ ${this.n(event.value)} · موج ۱/۵`);
+      if(event.type==='phase')this.$('#arcade-note').textContent=this.tr(`Boss form ${event.value} · get ready`,`فرم ${this.n(event.value)} غول · آماده باش`);
       if(event.type==='boost')this.$('#arcade-note').textContent=this.tr('Overdrive · twin fire!','قدرت بیشتر · شلیک دوتایی!');
       if(event.type==='hit')this.$('#arcade-note').textContent=this.tr('Shield recharging…','سپر داره شارژ می‌شه…');
     }
@@ -190,21 +218,22 @@ window.VoidShooter=class VoidShooter {
     this.mode='shop';this.keys.clear();this.direction=0;this.drag=null;this.playControls(true);
     const panel=document.createElement('div');panel.className='arcade-overlay arcade-upgrades';panel.style.display='grid';
     const box=document.createElement('div');box.className='arcade-panel';const title=document.createElement('h3');title.textContent=this.tr('Choose your graft','ارتقای سفینه');box.appendChild(title);
-    const note=document.createElement('p');note.textContent=this.tr('Choose a graft or continue free. Prices reduce your final score and can take it below zero.','یک ارتقا بگیر یا رایگان ادامه بده. هزینه از امتیاز نهایی کم می‌شود و می‌تواند آن را منفی کند.');box.appendChild(note);
-    const choose=offer=>{if(this.mode!=='shop'||!this.run.buy(offer))return;panel.remove();this.playControls(false);this.mode='playing';this.last=0;this.canvas.focus({preventScroll:true});this.tick(performance.now());};
-    for(const offer of this.run.offers()){const button=document.createElement('button');button.className='glass button on-dark';const name=document.createElement('strong');const roman=n=>['','I','II','III','IV','V','VI','VII','VIII','IX','X'][n]||String(n);name.textContent=(this.fa?offer.fa:offer.name)+' '+roman(offer.rank);button.dataset.graft=offer.id;const preview=document.createElement('span');preview.className='graft-preview graft-'+offer.id;preview.setAttribute('aria-hidden','true');preview.textContent=({surge:'ϟ ϟ ϟ',piercing:'┃ ┃ ┃',homing:'↗ ↑ ↖',blast:'✺',ricochet:'↱ ↗',critical:'✦',frost:'❄',drone:'◈ ◇ ◈',leech:'⌁ ♥ ⌁',rapid:'╎╎╎',power:'◆',spread:'↖ ↑ ↗',speed:'≫',repair:'✚',hull:'⬡',shield:'◎',bounty:'✧ + ✧'})[offer.id];button.appendChild(preview);const detail=document.createElement('span');detail.textContent=this.fa?offer.detail:offer.description;const price=document.createElement('small');price.textContent=this.tr('Cost ','هزینه ')+this.n(offer.price)+this.tr(' · score after: ',' · امتیاز بعد: ')+this.n(this.run.score-offer.price);button.append(name,detail,price);button.addEventListener('click',()=>choose(offer));box.appendChild(button);}
-    const skip=document.createElement('button');skip.className='arcade-retry';skip.textContent=this.tr('Keep score · continue','حفظ امتیاز · ادامه');skip.addEventListener('click',()=>choose(null));box.appendChild(skip);panel.appendChild(box);this.world.appendChild(panel);box.querySelector('button').focus();
+    const note=document.createElement('p');note.textContent=this.tr('Choose a graft or continue free. Prices reduce your score. You can only spend points you have.','یک ارتقا بگیر یا رایگان ادامه بده. فقط امتیازی را که داری خرج می‌کنی؛ امتیازت منفی نمی‌شود.');box.appendChild(note);const reward=document.createElement('p');reward.textContent=this.tr('Level bonus +','پاداش مرحله +')+this.n(this.run.clearBonus||0)+this.tr(' · available: ',' · موجودی: ')+this.n(this.run.score);box.appendChild(reward);const chapter=document.createElement('p');const nextBoss=VoidRun.campaign()[Math.min(49,Math.floor(this.run.wave/4))];chapter.textContent=this.tr('Sector ','ناحیهٔ ')+this.n(nextBoss.sector)+'/10 · '+(this.fa?nextBoss.sectorFa:nextBoss.sectorName);box.appendChild(chapter);const loadout=document.createElement('details');loadout.className='arcade-loadout';const loadoutTitle=document.createElement('summary');loadoutTitle.textContent=this.tr('Your build','ارتقاهای تو');loadout.appendChild(loadoutTitle);const list=document.createElement('ul');for(const item of this.run.catalog()){const rank=this.run.upgrades[item.id]||0;if(!rank)continue;const line=document.createElement('li');line.dataset.rarity=String(VoidRun.rarity(item.id));line.textContent=(this.fa?item.fa:item.name)+' · '+this.n(rank);list.appendChild(line);}if(!list.childElementCount){const line=document.createElement('li');line.textContent=this.tr('Choose your first graft below.','اولین ارتقا را از پایین انتخاب کن.');list.appendChild(line);}loadout.appendChild(list);box.appendChild(loadout);
+    const choose=offer=>{if(this.mode!=='shop'||!this.run.buy(offer))return;panel.remove();this.saveCheckpoint();this.playControls(false);this.mode='playing';this.last=0;this.canvas.focus({preventScroll:true});this.tick(performance.now());};
+    for(const offer of this.run.offers()){const button=document.createElement('button');button.className='glass button on-dark';const name=document.createElement('strong');const roman=n=>['','I','II','III','IV','V','VI','VII','VIII','IX','X'][n]||String(n);name.textContent=(this.fa?offer.fa:offer.name)+' '+roman(offer.rank);button.dataset.graft=offer.id;button.dataset.rarity=String(offer.tier);const rarity=document.createElement('small');rarity.className='graft-rarity';rarity.textContent=this.tr(['','I · Common','II · Rare','III · Epic'][offer.tier],['','I · معمولی','II · کمیاب','III · حماسی'][offer.tier]);button.appendChild(rarity);const preview=document.createElement('span');preview.className='graft-preview graft-'+offer.id;preview.setAttribute('aria-hidden','true');preview.textContent=({surge:'ϟ ϟ ϟ',piercing:'┃ ┃ ┃',homing:'↗ ↑ ↖',blast:'✺',ricochet:'↱ ↗',critical:'✦',frost:'❄',drone:'◈ ◇ ◈',leech:'⌁ ♥ ⌁',rapid:'╎╎╎',power:'◆',spread:'↖ ↑ ↗',speed:'≫',repair:'✚',hull:'⬡',shield:'◎',bounty:'✧ + ✧'})[offer.id];button.appendChild(preview);const detail=document.createElement('span');detail.textContent=this.fa?offer.detail:offer.description;const price=document.createElement('small');button.disabled=offer.price>this.run.score;price.textContent=this.tr('Cost ','هزینه ')+this.n(offer.price)+this.tr(' · score after: ',' · امتیاز بعد: ')+(offer.price>this.run.score?this.tr('need more points','امتیاز کافی نداری'):this.n(this.run.score-offer.price));button.append(name,detail,price);button.addEventListener('click',()=>choose(offer));box.appendChild(button);}
+    const skip=document.createElement('button');skip.className='arcade-retry';skip.textContent=this.tr('Keep score · continue','حفظ امتیاز · ادامه');skip.addEventListener('click',()=>choose(null));box.appendChild(skip);panel.appendChild(box);this.world.appendChild(panel);box.querySelector('button:not(:disabled)').focus();
   }
   finish() {
     this.mode='over';this.world.dataset.arcade='over';this.save();this.keys.clear();this.direction=0;
+    if(this.run.completed){try{localStorage.removeItem('void-campaign-checkpoint-v3');}catch{}this.updateCheckpointUI();}this.$('#arcade-result h3').textContent=this.run.completed?this.tr('You conquered the VOID.','خلأ را فتح کردی.'):this.tr('Flight complete.','پرواز تموم شد.');
     this.playControls(true);this.$('#arcade-note').textContent=this.tr('Flight complete.','پرواز تموم شد.');
     this.$('#arcade-final').textContent=this.n(this.run.score);this.$('#arcade-record').textContent=this.n(this.best);
-    const message=`the void is nigh — my high score is ${this.best}. This run: ${this.run.score}.`;
+    const message=`the void is nigh — my high score is ${this.best}. This run: ${this.run.score}. Bosses defeated: ${this.run.bossesCleared}/50.`;
     const share=new URL(this.$('#arcade-share').dataset.shareBase);share.searchParams.set('text',message);this.$('#arcade-share').href=share.href;
     this.$('#arcade-share-message').textContent=message;this.$('#arcade-result').hidden=false;
     this.$('#arcade-again').focus({preventScroll:true});
   }
-  playControls(inert) {for(const el of [this.canvas,this.$('.arcade-hud'),this.$('.arcade-bottom')])el.inert=inert;}
+  playControls(inert) {for(const el of [this.canvas,this.$('.arcade-hud'),this.$('.arcade-bottom'),this.dashButton])el.inert=inert;}
   stop() {
     this.world.querySelector('.arcade-upgrades')?.remove();cancelAnimationFrame(this.frame);this.frame=0;this.save();this.mode='idle';delete this.world.dataset.arcade;
     this.keys.clear();this.direction=0;this.drag=null;this.$('#arcade-result').hidden=true;this.$('#arcade-paused').hidden=true;
@@ -221,13 +250,13 @@ window.VoidShooter=class VoidShooter {
     for(let i=0;i<55;i++){const x=(i*137.51)%480,y=(i*71.7+r.time*(18+i%4*8))%(this.h/s);c.fillStyle=i%7?'#f5f1ea66':'#ef536888';c.fillRect(x,y,1.5,i%4===0?4:1.5);}
     c.strokeStyle='#d7b6ef22';c.lineWidth=1/s;c.strokeRect(0,this.top-18,480,this.bottom-this.top+63);
     for(const beam of r.beams){c.fillStyle=beam.age<1?'#e82d4425':'#e82d44cc';c.fillRect(beam.x-beam.width/2,this.top,beam.width,this.bottom-this.top+30);c.strokeStyle='#ff5a71';c.setLineDash(beam.age<1?[8,8]:[]);c.strokeRect(beam.x-beam.width/2,this.top,beam.width,this.bottom-this.top+30);c.setLineDash([]);}
-    const boss=r.enemies.find(e=>e.boss);if(boss){c.fillStyle='#280b16';c.fillRect(40,this.top-20,400,5);c.fillStyle='#b92640';c.fillRect(40,this.top-20,400*boss.hp/boss.maxHp,5);c.textAlign='center';c.font='12px sans-serif';c.fillStyle='#e99aa6';c.fillText(this.tr(['The Rift · lane rupture','The Choir · spiral shield','The Reaper · blood charge'][boss.ability],['شکاف · گسست مسیر','هم‌سرایان · سپر مارپیچ','دروگر · یورش خون'][boss.ability]),240,this.top-32);if(boss.warning){c.fillStyle='#dc24452a';c.fillRect(boss.warningX-35,this.top,70,this.bottom-this.top);}}
+    const boss=r.enemies.find(e=>e.boss);if(boss){c.fillStyle='#280b16';c.fillRect(40,this.top-20,400,5);c.fillStyle='#b92640';c.fillRect(40,this.top-20,400*boss.hp/boss.maxHp,5);c.textAlign='center';c.font='12px sans-serif';c.fillStyle='#e99aa6';c.fillText((this.fa?boss.profile.fa:boss.profile.name)+' · '+this.n(boss.form)+'/'+this.n(boss.profile.phases),240,this.top-32);if(boss.warning){c.fillStyle='#dc24452a';c.fillRect(boss.warningX-35,this.top,70,this.bottom-this.top);}}
     for(const b of r.bullets){c.shadowColor=r.upgrades.homing?'#ff8b96':'#d52646';c.shadowBlur=r.upgrades.power?8:0;c.fillStyle=r.boost>0?'#ff8a9e':'#b12b40';c.fillRect(b.x-1.5-r.upgrades.power*.3,b.y-9,3+r.upgrades.power*.6,r.upgrades.piercing?25+r.upgrades.piercing*4:15);c.shadowBlur=0;}
-    for(const b of r.hostile){c.fillStyle='#ff617c';c.beginPath();c.arc(b.x,b.y,3.5,0,Math.PI*2);c.fill();}
+    for(const b of r.hostile){c.fillStyle=b.mine?'#b98aaa':'#ff617c';if(b.mine){c.strokeStyle='#bd789c66';c.beginPath();c.arc(b.x,b.y,8+Math.sin(r.time*5)*2,0,Math.PI*2);c.stroke();}c.beginPath();c.arc(b.x,b.y,3.5,0,Math.PI*2);c.fill();}
     for(const e of r.enemies){
       if(!e.visible)continue;
-      c.save();c.translate(e.x,e.y);if(e.slow>0){c.strokeStyle='#ac85ba';c.beginPath();c.arc(0,0,e.boss?52:24,0,Math.PI*2);c.stroke();}if(e.dive)c.rotate(Math.sin(e.t*5)*.35);
-      if(e.boss)c.scale(2.4,2.1);if(e.flash)c.globalAlpha=.5;if(e.shielded){c.strokeStyle='#ff385a';c.beginPath();c.ellipse(0,0,29,25,0,0,Math.PI*2);c.stroke();}
+      c.save();c.translate(e.x,e.y);if(e.slow>0){c.strokeStyle='#ac85ba';c.beginPath();c.arc(0,0,e.boss?52:24,0,Math.PI*2);c.stroke();}if(e.dive)c.rotate(Math.sin(e.t*5)*.35);if(!e.boss&&e.kind===1)c.scale(1.12,.8);if(!e.boss&&e.kind===2){c.strokeStyle='#e07a88';c.strokeRect(-9,-12,18,18);}
+      if(e.boss){c.rotate(e.ability===4?Math.sin(r.time)*.2:0);c.scale(2.4,2.1);if(e.ability===3){c.strokeStyle='#ce91b1';for(let i=0;i<6;i++){const a=i/6*Math.PI*2;c.beginPath();c.moveTo(Math.cos(a)*15,Math.sin(a)*15);c.lineTo(Math.cos(a)*30,Math.sin(a)*30);c.stroke();}}}if(e.flash)c.globalAlpha=.5;if(e.shielded){c.strokeStyle='#ff385a';c.beginPath();c.ellipse(0,0,29,25,0,0,Math.PI*2);c.stroke();}
       c.strokeStyle=e.kind===1?'#cc314d':e.kind===2?'#9c192f':'#ed6575';c.fillStyle=e.kind===1?'#45254e':'#4b2034';c.lineWidth=1.5;
       c.beginPath();c.moveTo(-20,-9);c.lineTo(-12,9);c.lineTo(-5,4);c.lineTo(0,12);c.lineTo(5,4);c.lineTo(12,9);c.lineTo(20,-9);c.lineTo(7,-2);c.lineTo(0,-11);c.lineTo(-7,-2);c.closePath();c.fill();c.stroke();
       c.fillStyle='#fff3e6';c.fillRect(-7,-1,3,3);c.fillRect(4,-1,3,3);c.restore();
@@ -236,7 +265,7 @@ window.VoidShooter=class VoidShooter {
     const p=r.player;
     if(!r.over){
       for(let i=0;i<r.upgrades.drone;i++){const x=p.x+Math.cos(r.time*2+i*2.1)*46,y=p.y-20+Math.sin(r.time*2+i*2.1)*12;c.strokeStyle='#ea667d';c.fillStyle='#65152c';c.beginPath();c.moveTo(x,y-8);c.lineTo(x+7,y);c.lineTo(x,y+8);c.lineTo(x-7,y);c.closePath();c.fill();c.stroke();}
-      c.save();c.translate(p.x,p.y);if(r.upgrades.speed){c.strokeStyle='#b8325044';for(let i=0;i<r.upgrades.speed;i++){c.beginPath();c.moveTo(-26-i*5,10);c.lineTo(-26-i*5,35);c.moveTo(26+i*5,10);c.lineTo(26+i*5,35);c.stroke();}}if(p.maxHp>3){c.strokeStyle='#e07c8c';for(let i=0;i<p.maxHp-3;i++)c.strokeRect(-12+i*9,13,6,6);}
+      c.save();c.translate(p.x,p.y);if(r.dashTime>0){c.strokeStyle='#f8b2c5aa';for(let i=0;i<4;i++){c.beginPath();c.moveTo(-this.run.dashDirection*(20+i*14),-12);c.lineTo(-this.run.dashDirection*(38+i*14),12);c.stroke();}}if(r.upgrades.speed){c.strokeStyle='#b8325044';for(let i=0;i<r.upgrades.speed;i++){c.beginPath();c.moveTo(-26-i*5,10);c.lineTo(-26-i*5,35);c.moveTo(26+i*5,10);c.lineTo(26+i*5,35);c.stroke();}}if(p.maxHp>5){c.strokeStyle='#e07c8c';for(let i=0;i<p.maxHp-5;i++)c.strokeRect(-12+i*9,13,6,6);}
       for(const side of [-1,1]){c.save();c.translate(side*15,14);const flame=c.createLinearGradient(0,0,0,35);flame.addColorStop(0,'#ffb1b8');flame.addColorStop(.3,'#c32240');flame.addColorStop(1,'#850b2800');c.fillStyle=flame;c.beginPath();c.moveTo(-5,0);c.lineTo(0,27+Math.sin(r.time*35)*8);c.lineTo(5,0);c.fill();c.restore();}
       c.shadowColor='#9f142e';c.shadowBlur=14;const armor=c.createLinearGradient(-30,-25,30,25);armor.addColorStop(0,'#b52e48');armor.addColorStop(.45,'#230610');armor.addColorStop(1,'#6e1228');c.fillStyle=armor;c.strokeStyle='#df5268';c.lineWidth=1.3;
       c.beginPath();c.moveTo(0,-31);c.bezierCurveTo(8,-13,15,-9,30,-25);c.lineTo(36,19);c.lineTo(22,11);c.lineTo(13,22);c.lineTo(0,14);c.lineTo(-13,22);c.lineTo(-22,11);c.lineTo(-36,19);c.lineTo(-30,-25);c.bezierCurveTo(-15,-9,-8,-13,0,-31);c.closePath();c.fill();c.stroke();c.shadowBlur=0;

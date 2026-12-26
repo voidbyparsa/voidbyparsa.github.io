@@ -1,17 +1,14 @@
-# VOID combat balance
+# VOID — current balance
 
-The repeating cycle is three assaults followed by one boss-only encounter. Assaults start with 4 enemies, then add 2 each time (4, 6, 8, 10...). Active populations cap at 40 for phone performance; health, speed and pressure continue scaling.
+See [the full fifty-boss campaign plan](ARCADE-CAMPAIGN.md) for all encounter values.
 
-Base shots deal 12 damage at 4.17 shots/second: 50 theoretical DPS before missed shots or overdrive. Early minions have 20/24/28 HP, needing 2/2/3 hits. The first boss has 3,500 HP, a theoretical 70-second fight without upgrades. Later boss health follows 3500 × (1 + 0.55n + 0.12n²), where n is the completed boss count. This avoids runaway exponential health while preserving escalation.
+- Five lives initially, eight maximum with hull upgrades. Protection after damage prevents stacked hits. Every regular level restores one life; boss clears restore two, and boss entry restores one.
+- Regular levels contain five small waves. The first two levels spawn only two minions per wave. Counts grow gradually to eight per wave. Escaped enemies leave permanently. Three regular levels precede each boss level. Bosses one through five are solo; later bosses have finite escorts.
+- Base shots deal 16 damage at about 4.17 shots/second, approximately 66.7 theoretical DPS. Power adds eight damage per rank; each defeated boss adds 1.5 permanent base damage. Early minions take one hit.
+- Boss one has 900 HP; boss two has 1,114 HP. Health grows as 900 × (1 + 0.22n + 0.018n²), where n is bosses already defeated. Attack speed and projectile speed are capped. Bosses 6–15 have two forms and later bosses have three, with a preparation window at transitions.
+- Dash grants a short burst of movement and half a second of protection, with a five-second cooldown. It works through Shift or the mobile Dash button.
+- Upgrade prices use 40% of the former base and grow by 20% per purchased rank. No purchase can exceed available score. Four inter-wave bonuses of 100 plus a level bonus and optional flawless bonus fund the next shop. Bosses provide larger rewards. Buying is optional.
+- Seventeen upgrade types are grouped into three color-coded rarity tiers; rarity is separate from the upgrade's Roman-numeral purchase level. Later sectors increase Rare/Epic appearance rates.
+- Progress saves at level entry. Death can resume that checkpoint; the final boss triggers victory instead of an endless continuation.
 
-Power adds 6 damage per rank; rapid fire adds 20% rate per rank, capped at five. Critical adds 10% triple-damage chance per rank. Spread, homing, piercing, ricochet and blasts improve hit coverage, with per-projectile hit tracking preventing repeated damage to the same target. Stasis slows movement without stopping bosses. Turrets add separate firing points.
-
-Each stage grants exactly two distinct shop offers. Prices grow 35% of base per purchased rank, rounded to 25 points. Buying reduces net score and may create debt; skipping is free. Repairs restore rank-count lives up to hull capacity; hull caps at six lives. Shield duration starts at ten seconds, gains two per rank, and caps at rank V. Life siphon requires kills and cannot heal beyond capacity. Blood surge and bounty remain available after permanent upgrades cap, preserving two offers.
-
-Enemy projectile speed caps at 300, boss shots at 330, and boss firing acceleration at 2×. Damage grants 2.2 seconds of invulnerability and clears hostile shots; every stage starts with at least two seconds of protection. Warnings precede beam and charge attacks.
-
-These figures are verified with simulation assertions. They still need human playtesting for subjective difficulty and long-run build diversity.
-
-Automatic ten-kill overdrive has been removed. The ship keeps its single base shot until a purchased Splitfang or Blood surge upgrade explicitly changes its weapons.
-
-Minion counts are finite budgets for the entire level, not each entry group. Missed enemies leave permanently, award no score, and never recycle. Bosses one through five are solo; boss six introduces two finite escorts, then two more every two boss encounters, capped at eight.
+Automated tests cover all 800 combat waves/encounters, all fifty boss profiles, phases, score affordability, checkpoints, dash and the final state. A phone browser playthrough verified the first five waves, shop purchase, and checkpoint resume. Full late-game subjective balance still requires human playtesting.
