@@ -3,7 +3,7 @@ export class VoidRun {
   static campaign(){
     const sectors=[['The Threshold','آستانه'],['Blood Orchard','باغ خون'],['Hollow Cathedral','کلیسای تهی'],['Bone Archive','بایگانی استخوان'],['Black Current','جریان سیاه'],['Ashen Crown','تاج خاکستر'],['Dream Rot','پوسیدگی رویا'],['Crimson Engine','ماشین خونین'],['Last Eclipse','آخرین کسوف'],['Heart of VOID','قلب خلأ']];
     const forms=[['Riftkeeper','نگهبان شکاف','Lane rupture'],['Choir','هم‌سرایان','Rotating spiral and shield'],['Reaper','دروگر','Telegraphed charge'],['Sporeheart','قلب هاگ','Dormant spores that wake and seek'],['Mirror Warden','نگهبان آینه','Alternating twin volleys']];
-    return Array.from({length:50},(_,i)=>{const n=i+1,sector=Math.floor(i/5),form=i%5;return {number:n,level:n*4,sector:sector+1,sectorName:sectors[sector][0],sectorFa:sectors[sector][1],name:n===50?'The Last Heart':forms[form][0]+' of '+sectors[sector][0],fa:n===50?'آخرین قلب':forms[form][1]+' · '+sectors[sector][1],ability:form,power:forms[form][2],hp:Math.round(900*(1+.22*i+.018*i*i)),phases:n<6?1:n<16?2:3,escorts:n<=5?0:Math.min(6,2+Math.floor((n-6)/2)),shotSpeed:Math.min(225,135+n*4),attackScale:Math.min(1.6,1+i*.025),reward:2500+n*500};});
+    return Array.from({length:50},(_,i)=>{const n=i+1,sector=Math.floor(i/5),form=i%5;return {number:n,level:n*4,sector:sector+1,sectorName:sectors[sector][0],sectorFa:sectors[sector][1],name:n===50?'The Last Heart':forms[form][0]+' of '+sectors[sector][0],fa:n===50?'آخرین قلب':forms[form][1]+' · '+sectors[sector][1],ability:form,power:forms[form][2],hp:3*Math.round(900*(1+.22*i+.018*i*i)),phases:n<6?1:n<16?2:3,escorts:n<=5?0:Math.min(6,2+Math.floor((n-6)/2)),shotSpeed:Math.min(225,135+n*4),attackScale:Math.min(1.6,1+i*.025),reward:2500+n*500};});
   }
   static rarity(id){return ['drone','leech','spread','surge'].includes(id)?3:['piercing','homing','blast','ricochet','critical','frost','bounty'].includes(id)?2:1;}
   constructor({height=850,top=120,bottom=760,random=Math.random}={}){
@@ -19,7 +19,7 @@ export class VoidRun {
     if(!this.bossStage)this.spawnAssaultWave();else if(this.cycle>5)this.spawnMinions(this.bossProfile.escorts,4);this.levelTotal=this.enemies.length;
     this.events.push({type:'wave',value:this.wave,boss:this.bossStage});
   }
-  spawnMinions(count,delay=1.5){const formation=(Math.floor((this.cycle-1)/5)+this.battleWave-1)%5;for(let i=0;i<count;i++)this.enemies.push({x:-60,y:this.top-60,homeX:formation===0?240+(i-(count-1)/2)*55:formation===1?(i%2?375:105):formation===3?240+Math.sin((i+1)/(count+1)*Math.PI*2)*145:formation===4?240+(i%3-1)*90:70+(i%6)*68,homeY:this.top+45+(formation===3?Math.cos((i+1)/(count+1)*Math.PI*2)*25:(i%3)*20),hp:12+Math.floor((this.wave-1)/2)*3,maxHp:12+Math.floor((this.wave-1)/2)*3,kind:(i+this.wave)%3,entry:delay+i*Math.max(.5,.85-(this.cycle-1)*.008),side:i%2?1:-1,visible:false,dive:false,t:0});}
+  spawnMinions(count,delay=1.5){const formation=(Math.floor((this.cycle-1)/5)+this.battleWave-1)%5;for(let i=0;i<count;i++)this.enemies.push({x:-60,y:this.top-60,homeX:formation===0?240+(i-(count-1)/2)*55:formation===1?(i%2?375:105):formation===3?240+Math.sin((i+1)/(count+1)*Math.PI*2)*145:formation===4?240+(i%3-1)*90:70+(i%6)*68,homeY:this.top+45+(formation===3?Math.cos((i+1)/(count+1)*Math.PI*2)*25:(i%3)*20),hp:2*(12+Math.floor((this.wave-1)/2)*3),maxHp:2*(12+Math.floor((this.wave-1)/2)*3),kind:(i+this.wave)%3,entry:delay+i*Math.max(.5,.85-(this.cycle-1)*.008),side:i%2?1:-1,visible:false,dive:false,t:0});}
   spawnAssaultWave(){this.enemies=[];this.hostile=[];this.bullets=[];this.beams=[];this.waveTime=0;this.intermission=1.5;this.spawnMinions(Math.min(8,2+Math.floor((this.wave-1)/2)));this.levelTotal=this.enemies.length;this.events.push({type:'assault',value:this.battleWave,level:this.wave});}
   upgradeCap(id,base){const maximum={rapid:10,power:10,speed:6,spread:3,piercing:8,homing:8,blast:8,ricochet:8,critical:8,frost:8,drone:5,leech:6};return Math.min(maximum[id]||base,base+Math.floor(this.bossesCleared/5));}
   catalog(){return [
@@ -95,8 +95,8 @@ export class VoidRun {
         if(e.slow>0)e.entry+=dt*.4;const age=this.waveTime-e.entry;e.visible=age>=0;if(!e.visible)continue;
         if(age<.7){const t=age/.7;e.x=(e.side<0?-50:530)+(e.homeX-(e.side<0?-50:530))*(1-Math.pow(1-t,3));e.y=this.top-35+(e.homeY-this.top+35)*t;e.dive=false;}
         else if(age<1.3){e.x=e.homeX+Math.sin(age*3)*6;e.y=e.homeY;e.dive=false;}
-        else{const t=(age-1.3)*(.6+Math.min(this.cycle,12)*.035);if(!e.dive){e.aim=p.x;e.fromX=e.x;}e.dive=true;e.t=t;e.x=e.fromX+(e.aim-e.fromX)*Math.min(1,t)+Math.sin(t*(e.kind===1?9:5.5))*(e.kind===2?95:50);e.y=e.homeY+t*(this.bottom-this.top)*.7;
-          if(this.random()<dt*(Math.min(1.1,.35+this.cycle*.05))){const a=Math.atan2(p.y-e.y,p.x-e.x);this.hostile.push({x:e.x,y:e.y,vx:Math.cos(a)*(Math.min(210,115+this.cycle*8)),vy:Math.sin(a)*(Math.min(210,115+this.cycle*8))});}
+        else{const previousX=e.x,previousY=e.y,t=(age-1.3)*(.6+Math.min(this.cycle,12)*.035);if(!e.dive){e.aim=p.x;e.fromX=e.x;}e.dive=true;e.t=t;e.x=e.fromX+(e.aim-e.fromX)*Math.min(1,t)+Math.sin(t*(e.kind===1?9:5.5))*(e.kind===2?95:50);e.y=e.homeY+t*(this.bottom-this.top)*.7;
+          e.vx=dt>0?(e.x-previousX)/dt:0;e.vy=dt>0?(e.y-previousY)/dt:0;if(e.y<p.y-35&&this.random()<dt*(2*Math.min(1.1,.35+this.cycle*.05))){const a=Math.atan2(p.y-e.y,p.x-e.x),speed=Math.min(210,115+this.cycle*8);this.hostile.push({x:e.x+Math.cos(a)*20,y:e.y+Math.sin(a)*20,vx:e.vx+Math.cos(a)*speed,vy:e.vy+Math.sin(a)*speed,sourceDive:true});}
           if(e.y>this.bottom+65){e.hp=0;e.escaped=true;e.visible=false;e.dive=false;this.events.push({type:'escaped'});continue;}
         }
       }

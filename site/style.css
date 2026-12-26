@@ -117,3 +117,5 @@ body{background-image:none;isolation:isolate}.dot-field{position:fixed;inset:0;z
 .arcade-guide summary{cursor:pointer;min-height:26px;line-height:26px}.arcade-guide[open]{max-height:130px;overflow:auto}.void-world:not([data-arcade]) .world-copy{max-height:46dvh;overflow-y:auto;scrollbar-width:thin}
 
 .arcade-loadout{margin:8px 0;font-size:11px;color:#d4bdcb}.arcade-loadout summary{cursor:pointer;min-height:26px;line-height:26px}.arcade-loadout ul{list-style:none;padding:0;max-height:140px;overflow:auto;display:grid;gap:7px}.arcade-loadout [data-rarity="1"]{color:#d9d2c8}.arcade-loadout [data-rarity="2"]{color:#ff8198}.arcade-loadout [data-rarity="3"]{color:#c7a2ff}
+
+@media(max-width:640px){.void-world[data-arcade] .arcade-dash{position:fixed;top:auto;bottom:calc(14px + env(safe-area-inset-bottom));right:auto;left:50%;transform:translateX(-50%);min-width:76px;min-height:48px;z-index:7}.void-world[data-arcade] .arcade-bottom>div{transform:translateY(-94px)}.void-world[data-arcade] #arcade-instructions{display:none}}
