@@ -84,7 +84,7 @@ window.VoidShooter=class VoidShooter {
     for(const event of this.run.events){
       if(event.type==='assault')this.$('#arcade-note').textContent=this.tr(`Level ${event.level} · wave ${event.value}/5`,`مرحلهٔ ${this.n(event.level)} · موج ${this.n(event.value)}/۵`);
       if(event.type==='wave')this.$('#arcade-note').textContent=event.boss?this.tr('Boss stage · watch the red warnings','مرحلهٔ غول · مراقب هشدارهای قرمز باش'):this.tr(`Level ${event.value} · wave 1/5`,`مرحلهٔ ${this.n(event.value)} · موج ۱/۵`);
-      if(event.type==='curse')curseAlert=true;
+      if(event.type==='curse'||event.type==='false-curse')curseAlert=true;
       if(event.type==='phase')this.$('#arcade-note').textContent=this.tr(`Boss form ${event.value} · get ready`,`فرم ${this.n(event.value)} غول · آماده باش`);
       if(event.type==='boost')this.$('#arcade-note').textContent=this.tr('Overdrive · twin fire!','قدرت بیشتر · شلیک دوتایی!');
       if(event.type==='hit')this.$('#arcade-note').textContent=this.tr('Shield recharging…','سپر داره شارژ می‌شه…');
@@ -157,7 +157,7 @@ window.VoidShooter=class VoidShooter {
       c.shadowColor='#9f142e';c.shadowBlur=14;const armor=c.createLinearGradient(-30,-25,30,25);armor.addColorStop(0,'#b52e48');armor.addColorStop(.45,'#230610');armor.addColorStop(1,'#6e1228');c.fillStyle=armor;c.strokeStyle='#df5268';c.lineWidth=1.3;
       c.beginPath();c.moveTo(0,-31);c.bezierCurveTo(8,-13,15,-9,30,-25);c.lineTo(36,19);c.lineTo(22,11);c.lineTo(13,22);c.lineTo(0,14);c.lineTo(-13,22);c.lineTo(-22,11);c.lineTo(-36,19);c.lineTo(-30,-25);c.bezierCurveTo(-15,-9,-8,-13,0,-31);c.closePath();c.fill();c.stroke();c.shadowBlur=0;
       c.strokeStyle='#f07486';for(const side of [-1,1]){c.beginPath();c.moveTo(side*29,-15);c.lineTo(side*24,5);c.lineTo(side*15,12);c.stroke();}
-      if(this.ship.complete&&this.ship.naturalWidth){if(!this.redSkull){this.redSkull=document.createElement('canvas');this.redSkull.width=128;this.redSkull.height=128;const ink=this.redSkull.getContext('2d');ink.drawImage(this.ship,0,0,128,128);ink.globalCompositeOperation='source-in';ink.fillStyle='#d34158';ink.fillRect(0,0,128,128);}c.drawImage(this.redSkull,-15,-16,30,30);}
+      if(this.ship.complete&&this.ship.naturalWidth){if(!this.redSkull){this.redSkull=document.createElement('canvas');this.redSkull.width=this.ship.naturalWidth;this.redSkull.height=this.ship.naturalHeight;const ink=this.redSkull.getContext('2d');ink.drawImage(this.ship,0,0,this.redSkull.width,this.redSkull.height);ink.globalCompositeOperation='source-in';ink.fillStyle='#d34158';ink.fillRect(0,0,this.redSkull.width,this.redSkull.height);}c.drawImage(this.redSkull,-16,-15,32,32*this.ship.naturalHeight/this.ship.naturalWidth);}
       if(p.shield>0){c.strokeStyle=`rgba(243,83,115,${.3+Math.sin(r.time*12)*.2})`;c.beginPath();c.ellipse(0,0,35,32,0,0,Math.PI*2);c.stroke();}c.restore();
     }
     if(r.intermission>0){c.textAlign='center';c.fillStyle='#f4f1eb';c.font='600 22px Switzer, sans-serif';c.fillText(this.tr(`LEVEL ${r.wave}`,`موج ${this.n(r.wave)}`),240,(this.top+this.bottom)/2);}

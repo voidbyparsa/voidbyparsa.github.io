@@ -16,3 +16,5 @@ Automated tests cover all 800 combat waves/encounters, all fifty boss profiles, 
 Minion fire rate is now exactly 2× its prior curve (including escorts), minion health is 2×, and all boss HP values are exactly 3× their previous rounded values. Mobile Dash sits at bottom center between the steering arrows.
 
 Enemy HP also scales from peak score at spawn, capped at 2.5×; existing enemies never regenerate. Homing player shots have been replaced with floating orbs that orbit the player and shoot. Defeating a boss in under three seconds adds a permanent Curse of VOID stack, multiplying all player damage by 0.1 each time. A fullscreen message pauses the game until accepted. Curse stacks persist in milestone checkpoints.
+
+Every completed level has a 5% chance of the identical curse announcement without applying or changing any modifiers. A real curse announced in the same update takes priority. The ship skull now preserves the original logo aspect ratio in both rasterization and drawing.

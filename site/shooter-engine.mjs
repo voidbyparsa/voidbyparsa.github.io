@@ -64,6 +64,7 @@ export class VoidRun {
   healthScale(){this.peakScore=Math.max(this.peakScore,this.score);return Math.min(2.5,1+Math.log1p(this.peakScore/10000)*.15);}
   enemyDamage(){return Math.pow(1.3,this.perfectionStacks);}
   enemyHealth(base){return Math.round(base*this.healthScale()*Math.pow(1.3,this.perfectionStacks));}
+  queueFakeCurse(){if(!this.events.some(e=>e.type==='curse')&&this.random()<.05)this.events.push({type:'false-curse'});}
   recordLevelClear(){if(this.levelHits===0){this.flawlessStreak++;if(this.flawlessStreak===2){this.perfectionStacks++;this.flawlessStreak=0;}}else this.flawlessStreak=0;}
   isCheckpointLevel(){return this.wave===1||(this.wave-1)%12===0;}
   checkpoint(){this.healthScale();return {version:4,peakScore:this.peakScore,curseStacks:this.curseStacks,flawlessStreak:this.flawlessStreak,perfectionStacks:this.perfectionStacks,level:this.wave,score:this.score,player:{hp:this.player.hp,maxHp:this.player.maxHp},active:{boost:this.boost,shield:this.player.shield},upgrades:{...this.upgrades},bossesCleared:this.bossesCleared};}
@@ -123,6 +124,6 @@ export class VoidRun {
     }
     for(const b of this.hostile)if(Math.hypot(b.x-p.x,b.y-p.y)<17){b.dead=true;this.hit();}
     this.enemies=this.enemies.filter(e=>e.hp>0);this.bullets=this.bullets.filter(b=>!b.dead&&b.y>this.top-30&&b.y<this.height+30&&b.x>-20&&b.x<500);this.hostile=this.hostile.filter(b=>!b.dead&&b.y<this.height+30&&b.y>this.top-60&&b.x>-30&&b.x<510);
-    if(!this.enemies.length&&!this.over){if(!this.bossStage&&this.battleWave<this.wavesPerLevel){this.score+=100;this.battleWave++;this.spawnAssaultWave();return;}this.hostile=[];this.bullets=[];this.beams=[];this.recordLevelClear();const bonus=(this.bossStage?1200+this.cycle*200:250+this.wave*25)+(this.levelHits===0?150:0);if(this.bossStage)this.bossesCleared=this.cycle;this.score+=bonus;this.clearBonus=bonus;this.player.hp=Math.min(this.player.maxHp,this.player.hp+(this.bossStage?2:1));if(this.bossStage&&this.cycle===50){this.completed=true;this.over=true;this.events.push({type:'victory'});return;}this.shop=true;this.events.push({type:'shop',bonus});}
+    if(!this.enemies.length&&!this.over){if(!this.bossStage&&this.battleWave<this.wavesPerLevel){this.score+=100;this.battleWave++;this.spawnAssaultWave();return;}this.hostile=[];this.bullets=[];this.beams=[];this.recordLevelClear();this.queueFakeCurse();const bonus=(this.bossStage?1200+this.cycle*200:250+this.wave*25)+(this.levelHits===0?150:0);if(this.bossStage)this.bossesCleared=this.cycle;this.score+=bonus;this.clearBonus=bonus;this.player.hp=Math.min(this.player.maxHp,this.player.hp+(this.bossStage?2:1));if(this.bossStage&&this.cycle===50){this.completed=true;this.over=true;this.events.push({type:'victory'});return;}this.shop=true;this.events.push({type:'shop',bonus});}
   }
 }
